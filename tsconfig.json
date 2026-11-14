@@ -11,6 +11,7 @@
     "isolatedModules": true,
     "module": "ESNext",
     "moduleResolution": "bundler",
+    "customConditions": ["solid"],
     "noEmit": true,
 
     // Type Checking & Safety
