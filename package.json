@@ -17,6 +17,7 @@
     "vite-plugin-solid": "^2.11.8"
   },
   "dependencies": {
+    "lucide-solid": "^1.73.0",
     "solid-js": "^1.9.5"
   }
 }
