@@ -1,3 +1,4 @@
+import { Name, Status } from "../Feature";
 import { createResource, Match, Switch, type Component } from "solid-js";
 
 /**
@@ -24,15 +25,19 @@ const Favicon: Component = () => {
   const [favicon] = createResource(fetchFavicon);
 
   return (
-    <p>
-      <Switch>
-        <Match when={favicon.loading}>Favicon: fetching /favicon.ico...</Match>
-        <Match when={favicon.error}>Favicon: ❌ /favicon.ico failed: {favicon.error.message}</Match>
-        <Match when={favicon()}>
-          <img src="/favicon.ico" alt="Favicon" width="24" height="24" /> Favicon: ✅ /favicon.ico ({favicon()})
-        </Match>
-      </Switch>
-    </p>
+    <>
+      <Name>Favicon</Name>
+      <Status state={favicon.loading ? "pending" : favicon.error ? "error" : "working"} />
+      <p>
+        <Switch>
+          <Match when={favicon.loading}>Fetching /favicon.ico...</Match>
+          <Match when={favicon.error}>/favicon.ico failed: {favicon.error.message}</Match>
+          <Match when={favicon()}>
+            <img src="/favicon.ico" alt="Favicon" width="24" height="24" /> /favicon.ico ({favicon()})
+          </Match>
+        </Switch>
+      </p>
+    </>
   );
 };
 
