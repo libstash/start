@@ -31,6 +31,27 @@
   font-weight: 600;
 }
 
+.checks {
+  display: grid;
+  gap: 0.5rem;
+  padding: 0;
+  list-style: none;
+}
+
+/* What is checked, then the result at the end of the row. */
+.check {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 1rem;
+}
+
+.subject {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
 .working {
   background-color: light-dark(#dafbe1, #12361f);
   color: light-dark(#116329, #56d364);
@@ -44,4 +65,10 @@
 .error {
   background-color: light-dark(#ffe0dd, #441917);
   color: light-dark(#b42318, #ff7b72);
+}
+
+/* The colors of the status, as text only; after them, to override the background. */
+.result {
+  background-color: transparent;
+  font-size: 0.75rem;
 }

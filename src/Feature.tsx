@@ -17,6 +17,25 @@ export const Status: Component<{ state?: keyof typeof statuses }> = (props) => {
   return <span class={`${styles.status} ${status().class}`}>{status().label}</span>;
 };
 
+/** A list of `Check`s, for a feature that verifies several things. */
+export const Checks: ParentComponent = (props) => {
+  return <ul class={styles.checks}>{props.children}</ul>;
+};
+
+/** One verified thing: what it is (the children), then its result — the problem found, if there is one. */
+export const Check: ParentComponent<{ state?: keyof typeof statuses; problem?: string }> = (props) => {
+  const state = () => props.state ?? 'working';
+
+  return (
+    <li class={styles.check}>
+      <span class={styles.subject}>{props.children}</span>
+      <span class={`${styles.result} ${statuses[state()].class}`}>
+        {(state() === 'error' && props.problem) || statuses[state()].label}
+      </span>
+    </li>
+  );
+};
+
 const Feature: ParentComponent<{ file: string }> = (props) => {
   return (
     <section class={styles.feature}>
