@@ -1,8 +1,11 @@
+:global(:root) {
+  color-scheme: light dark;
+}
+
 :global(body) {
   margin: 0;
   background-color: light-dark(#f6f7f9, #15171c);
   color: light-dark(#1f2328, #e6e8eb);
-  color-scheme: light dark;
   font-family: system-ui, sans-serif;
   line-height: 1.5;
 }
