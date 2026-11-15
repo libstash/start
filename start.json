@@ -1,6 +1,11 @@
 {
   "files": {
-    "package.json": { "strategy": "json" },
-    ".gitignore": { "strategy": "union" }
-  }
+    "package.json": {
+      "strategy": "json"
+    },
+    ".gitignore": {
+      "strategy": "union"
+    }
+  },
+  "parent": "tailwindcss"
 }
