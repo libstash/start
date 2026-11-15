@@ -1,0 +1,74 @@
+/* Two columns for the name and the status; the content of the feature spans both, below. */
+.feature {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 0.75rem 1rem;
+  padding: 1rem;
+  border: 1px solid light-dark(#d9dde3, #30343c);
+  border-radius: 0.5rem;
+  background-color: light-dark(#ffffff, #1d2026);
+}
+
+/* The gap spaces the content, instead of the margins of whatever markup the feature brings. */
+.feature > * {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+
+.feature > .name {
+  grid-column: 1;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.feature > .status {
+  grid-column: 2;
+  grid-row: 1;
+  padding: 0.125rem 0.625rem;
+  border-radius: 1rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.checks {
+  display: grid;
+  gap: 0.5rem;
+  padding: 0;
+  list-style: none;
+}
+
+/* What is checked, then the result at the end of the row. */
+.check {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 1rem;
+}
+
+.subject {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.working {
+  background-color: light-dark(#dafbe1, #12361f);
+  color: light-dark(#116329, #56d364);
+}
+
+.pending {
+  background-color: light-dark(#fff1c2, #3a2d05);
+  color: light-dark(#7d4e00, #e3b341);
+}
+
+.error {
+  background-color: light-dark(#ffe0dd, #441917);
+  color: light-dark(#b42318, #ff7b72);
+}
+
+/* The colors of the status, as text only; after them, to override the background. */
+.result {
+  background-color: transparent;
+  font-size: 0.75rem;
+}
