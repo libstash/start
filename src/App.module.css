@@ -1,0 +1,29 @@
+:global(:root) {
+  color-scheme: light dark;
+}
+
+:global(body) {
+  margin: 0;
+  background-color: light-dark(#f6f7f9, #15171c);
+  color: light-dark(#1f2328, #e6e8eb);
+  font-family: system-ui, sans-serif;
+  line-height: 1.5;
+}
+
+.app {
+  max-width: 40rem;
+  margin: 0 auto;
+  padding: 3rem 1rem;
+}
+
+.header {
+  margin: 0 0 2rem;
+  font-size: 2rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.features {
+  display: grid;
+  gap: 1rem;
+}
