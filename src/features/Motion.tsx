@@ -1,120 +1,104 @@
-import { createSignal, For, onCleanup, onMount, type JSX } from 'solid-js';
-import { Check, Checks, Name, Status } from '../Feature';
+import { createSignal, For, onCleanup, onMount, Show } from 'solid-js';
+import { Example, Examples, Name, Status } from '../Feature';
 
-type Ref = (element: HTMLElement) => void;
-
-/** The problem found in the timing of the running animation, if there is one. */
-type Verify = (timing: ComputedEffectTiming) => string | undefined;
-
-/** The plugin declares the keyframes that move an element inside this query: they don't exist for reduced motion. */
-const MOTION = 'screen and (prefers-reduced-motion: no-preference)';
-
-/** Every sample is a square of `size-4`, as in the Tailwind CSS feature: the labels stay aligned. */
-const checks: {
-  label: JSX.Element;
-  sample: (ref: Ref) => JSX.Element;
-  /** The keyframes the classes of the sample are expected to run. */
-  animation: string;
-  /** Whether the animation moves the sample, and so is expected to stop for reduced motion. */
-  moves?: boolean;
-  verify?: Verify;
-}[] = [
-  {
-    label: 'Presets',
-    sample: (ref) => <span ref={ref} class="inline-block size-4 rounded-sm bg-green-600 motion-preset-spin" />,
-    animation: 'motion-rotate-loop-reset',
-    moves: true,
-    verify: (timing) => {
-      if (timing.iterations !== Infinity) return `Runs ${timing.iterations} times, not forever`;
-    },
-  },
-  {
-    label: 'Base animations',
-    sample: (ref) => <span ref={ref} class="inline-block size-4 rounded-sm bg-[#7c3aed] motion-scale-loop-50" />,
-    animation: 'motion-scale-loop-mirror',
-    moves: true,
-  },
-  {
-    label: 'Modifiers',
-    // An opacity animation: the one sample that keeps running for reduced motion.
-    sample: (ref) => (
-      <span
-        ref={ref}
-        class="inline-block size-4 rounded-sm bg-sky-600 motion-opacity-loop-25 motion-duration-2000 motion-ease-linear"
-      />
-    ),
-    animation: 'motion-opacity-loop-mirror',
-    verify: (timing) => {
-      if (timing.duration !== 2000) return `Duration is ${timing.duration}ms, not 2000ms`;
-      if (timing.easing !== 'linear') return `Easing is ${timing.easing}, not linear`;
-    },
-  },
+/**
+ * Entrance animations run once, when the element is added: Replay adds them again.
+ * Full class names only: Tailwind finds classes in the source, not ones put together at run time.
+ */
+const presets = [
+  'motion-preset-fade',
+  'motion-preset-slide-right',
+  'motion-preset-blur-right',
+  'motion-preset-pop',
+  'motion-preset-bounce',
+  'motion-preset-shake',
+  'motion-preset-wobble',
+  'motion-preset-seesaw',
 ];
 
 /**
- * The animation the browser really runs on the element. A class that only sets `animation-name`
- * is not enough: without its keyframes, the browser creates no animation.
+ * Whether the plugin's keyframes reached the page, as nothing else would say so: without them, the
+ * examples just stand still. An opacity loop is the one animation that also runs for reduced motion.
+ * A class that only sets `animation-name` is not enough: without its keyframes, the browser runs nothing.
  */
-const running = (element: HTMLElement, name: string) =>
-  element
+const verify = (element: HTMLElement): string | undefined => {
+  const running = element
     .getAnimations()
-    .find((animation): animation is CSSAnimation => animation instanceof CSSAnimation && animation.animationName === name);
+    .some((animation) => animation instanceof CSSAnimation && animation.animationName === 'motion-opacity-loop-mirror');
+
+  if (!running) return 'The plugin generates no animations';
+};
 
 export default () => {
-  const samples: (HTMLElement | undefined)[] = [];
+  let probe: HTMLElement | undefined;
 
-  /** The problem of each check, once the samples are in the page; until then, they are pending. */
-  const [problems, setProblems] = createSignal<(string | undefined)[]>();
+  /** Undefined until the examples are in the page; then the problem found, or null. */
+  const [problem, setProblem] = createSignal<string | null>();
 
-  const verify = () => {
-    const reduced = !matchMedia(MOTION).matches;
+  const [round, setRound] = createSignal(0);
 
-    setProblems(
-      checks.map((check, index) => {
-        const sample = samples[index];
-        if (!sample) return 'Nothing rendered';
+  onMount(() => setProblem(probe ? (verify(probe) ?? null) : 'Nothing rendered'));
 
-        const animation = running(sample, check.animation);
-        if (check.moves && reduced) return animation ? 'Moves despite reduced motion' : undefined;
-        if (!animation) return `No ${check.animation} animation`;
-        if (animation.playState !== 'running') return `Animation is ${animation.playState}`;
+  const state = () => (problem() === undefined ? 'pending' : problem() ? 'error' : 'working');
 
-        const timing = animation.effect?.getComputedTiming();
-        return timing && check.verify?.(timing);
-      }),
-    );
-  };
-
-  onMount(() => {
-    verify();
-
-    // The samples that move are expected to follow the preference, when it changes.
-    const media = matchMedia(MOTION);
-    media.addEventListener('change', verify);
-    onCleanup(() => media.removeEventListener('change', verify));
-  });
-
-  const state = (index?: number) => {
-    const found = problems();
-    if (!found) return 'pending';
-    const failed = index === undefined ? found.some(Boolean) : found[index];
-    return failed ? 'error' : 'working';
-  };
+  // The OS setting turns off every animation that moves; worth knowing when nothing below moves.
+  const media = matchMedia('(prefers-reduced-motion: reduce)');
+  const [reduced, setReduced] = createSignal(media.matches);
+  const follow = () => setReduced(media.matches);
+  media.addEventListener('change', follow);
+  onCleanup(() => media.removeEventListener('change', follow));
 
   return (
     <>
       <Name>Motion</Name>
       <Status state={state()} />
-      <Checks>
-        <For each={checks}>
-          {(check, index) => (
-            <Check state={state(index())} problem={problems()?.[index()]}>
-              {check.sample((element) => (samples[index()] = element))}
-              <span>{check.label}</span>
-            </Check>
+      <Show when={problem()}>
+        <p>{problem()}</p>
+      </Show>
+      <Show when={reduced()}>
+        <p class="text-sm">Your system asks for reduced motion: only the opacity loop below runs.</p>
+      </Show>
+      <p class="flex items-center justify-between gap-2 text-sm">
+        Entrances run once, when the element is added.
+        <button
+          type="button"
+          class="cursor-pointer rounded-md border border-gray-400 px-2 py-0.5 hover:bg-gray-500/10 active:scale-95"
+          onClick={() => setRound(round() + 1)}
+        >
+          Replay
+        </button>
+      </p>
+      <Examples>
+        {/* Keyed on the round, so Replay adds the samples again and their entrance runs again. */}
+        <Show when={round() + 1} keyed>
+          {(_round) => (
+            <>
+              <For each={presets}>
+                {(preset) => (
+                  <Example code={`<span class="${preset}">`}>
+                    <span class={`inline-block size-4 rounded-sm bg-green-600 ${preset}`} />
+                  </Example>
+                )}
+              </For>
+              <Example code={'<span class="motion-translate-x-in-[-200%] motion-delay-500 motion-duration-1000">'}>
+                <span class="inline-block size-4 rounded-sm bg-[#7c3aed] motion-translate-x-in-[-200%] motion-delay-500 motion-duration-1000" />
+              </Example>
+            </>
           )}
-        </For>
-      </Checks>
+        </Show>
+      </Examples>
+      <p class="text-sm">Loops run until the element is removed.</p>
+      <Examples>
+        <Example code={'<span class="motion-preset-spin">'}>
+          <span class="inline-block size-4 rounded-sm bg-amber-500 motion-preset-spin" />
+        </Example>
+        <Example code={'<span class="motion-opacity-loop-25 motion-duration-2000 motion-ease-linear">'}>
+          <span
+            ref={probe}
+            class="inline-block size-4 rounded-sm bg-sky-600 motion-opacity-loop-25 motion-duration-2000 motion-ease-linear"
+          />
+        </Example>
+      </Examples>
     </>
   );
 };
