@@ -1,4 +1,4 @@
-import { Name, Status } from "../Feature";
+import { Example, Examples, Name, Status } from "../Feature";
 import { createResource, Match, Switch, type Component } from "solid-js";
 
 /**
@@ -15,7 +15,7 @@ async function fetchFavicon(): Promise<string> {
   }
 
   if (!contentType.startsWith("image/")) {
-    throw new Error(`not an image (${contentType || "no content type"}), run "npm run favicon"`);
+    throw new Error(`not an image (${contentType || "no content type"})`);
   }
 
   return contentType;
@@ -37,6 +37,12 @@ const Favicon: Component = () => {
           </Match>
         </Switch>
       </p>
+      {/* The files in public/ only exist once generated: after a fresh start, and after each change to the SVG. */}
+      <Examples>
+        <Example code="npm run favicon">
+          {favicon.error ? "Generate the favicon" : "After changing src/assets/favicon.svg"}
+        </Example>
+      </Examples>
     </>
   );
 };
