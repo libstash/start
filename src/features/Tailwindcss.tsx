@@ -1,108 +1,62 @@
-import { createSignal, For, onCleanup, onMount, type JSX } from 'solid-js';
-import { Check, Checks, Name, Status } from '../Feature';
-
-type Ref = (element: HTMLElement) => void;
-
-/** The problem found in the styles computed for the sample, if there is one. */
-type Verify = (style: CSSStyleDeclaration) => string | undefined;
-
-/** The `sm` breakpoint of the default theme. */
-const SM = '(min-width: 40rem)';
+import { createSignal, onMount, Show } from 'solid-js';
+import { Example, Examples, Name, Status } from '../Feature';
 
 const TRANSPARENT = 'rgba(0, 0, 0, 0)';
 
-/** Every sample is a square of `size-4`: one more class to generate, and the labels stay aligned. */
-const checks: { label: JSX.Element; sample: (ref: Ref) => JSX.Element; verify: Verify }[] = [
-  {
-    label: 'Utility classes',
-    sample: (ref) => <span ref={ref} class="inline-block size-4 rounded-sm bg-green-600" />,
-    verify: (style) => {
-      // `size-4` is 4 × the `--spacing` of the theme, 0.25rem: as wide as the root font size.
-      const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
+/**
+ * Whether the stylesheet Tailwind generates reached the page, as nothing else would say so: without it,
+ * the examples are only unstyled. The button needs both a utility class and the Preflight reset.
+ */
+const verify = (button: HTMLButtonElement): string | undefined => {
+  const style = getComputedStyle(button);
 
-      if (Math.abs(parseFloat(style.width) - rem) > 0.5) return `Width is ${style.width}, not ${rem}px`;
-      if (style.backgroundColor === TRANSPARENT) return 'No background color';
-    },
-  },
-  {
-    label: 'Arbitrary values',
-    sample: (ref) => <span ref={ref} class="inline-block size-4 rounded-sm bg-[#7c3aed]" />,
-    verify: (style) => {
-      const expected = 'rgb(124, 58, 237)';
-
-      if (style.backgroundColor !== expected) return `Background is ${style.backgroundColor}, not ${expected}`;
-    },
-  },
-  {
-    label: (
-      <>
-        Variants <code>sm:</code>
-      </>
-    ),
-    sample: (ref) => <span ref={ref} class="inline-block size-4 rounded-none bg-sky-600 sm:rounded-full" />,
-    verify: (style) => {
-      const wide = matchMedia(SM).matches;
-      const rounded = parseFloat(style.borderTopLeftRadius) > 0;
-
-      if (rounded !== wide) return wide ? 'Not applied above the breakpoint' : 'Applied below the breakpoint';
-    },
-  },
-  {
-    label: 'Preflight',
-    // Without the reset, a button has the border and the background of the browser.
-    sample: (ref) => <button ref={ref} type="button" class="size-4 rounded-sm bg-amber-500" tabindex="-1" aria-hidden="true" />,
-    verify: (style) => {
-      if (style.borderTopWidth !== '0px') return `Button border is ${style.borderTopWidth}, not reset`;
-      if (style.boxSizing !== 'border-box') return `box-sizing is ${style.boxSizing}`;
-    },
-  },
-];
+  if (style.backgroundColor === TRANSPARENT) return 'Utility classes are not generated';
+  if (style.borderTopWidth !== '0px') return 'Preflight is not loaded, the button keeps its border';
+};
 
 export default () => {
-  const samples: (HTMLElement | undefined)[] = [];
+  let button: HTMLButtonElement | undefined;
 
-  /** The problem of each check, once the samples are in the page; until then, they are pending. */
-  const [problems, setProblems] = createSignal<(string | undefined)[]>();
+  /** Undefined until the examples are in the page; then the problem found, or null. */
+  const [problem, setProblem] = createSignal<string | null>();
 
-  const verify = () => {
-    setProblems(
-      checks.map(({ verify }, index) => {
-        const sample = samples[index];
-        return sample ? verify(getComputedStyle(sample)) : 'Nothing rendered';
-      }),
-    );
-  };
+  onMount(() => setProblem(button ? (verify(button) ?? null) : 'Nothing rendered'));
 
-  onMount(() => {
-    verify();
-
-    // The variant is expected to follow the viewport across the breakpoint.
-    const media = matchMedia(SM);
-    media.addEventListener('change', verify);
-    onCleanup(() => media.removeEventListener('change', verify));
-  });
-
-  const state = (index?: number) => {
-    const found = problems();
-    if (!found) return 'pending';
-    const failed = index === undefined ? found.some(Boolean) : found[index];
-    return failed ? 'error' : 'working';
-  };
+  const state = () => (problem() === undefined ? 'pending' : problem() ? 'error' : 'working');
 
   return (
     <>
       <Name>Tailwind CSS</Name>
       <Status state={state()} />
-      <Checks>
-        <For each={checks}>
-          {(check, index) => (
-            <Check state={state(index())} problem={problems()?.[index()]}>
-              {check.sample((element) => (samples[index()] = element))}
-              <span>{check.label}</span>
-            </Check>
-          )}
-        </For>
-      </Checks>
+      <Show when={problem()}>
+        <p>{problem()}</p>
+      </Show>
+      <Examples>
+        <Example code={'<span class="rounded-md bg-sky-600 px-2 py-1 text-sm text-white shadow">'}>
+          <span class="rounded-md bg-sky-600 px-2 py-1 text-sm text-white shadow">Badge</span>
+        </Example>
+        <Example code={'<button class="cursor-pointer rounded-md bg-violet-600 px-2 py-1 text-sm text-white hover:bg-violet-500 active:scale-95">'}>
+          <button
+            ref={button}
+            type="button"
+            class="cursor-pointer rounded-md bg-violet-600 px-2 py-1 text-sm text-white hover:bg-violet-500 active:scale-95"
+          >
+            Hover me
+          </button>
+        </Example>
+        <Example code={'<span class="size-4 rounded-none bg-amber-500 sm:rounded-full">'}>
+          <span class="inline-block size-4 rounded-none bg-amber-500 sm:rounded-full" />
+          <span class="text-sm">Round from sm up</span>
+        </Example>
+        <Example code={'<span class="bg-white text-black dark:bg-black dark:text-white">'}>
+          <span class="rounded-md border border-gray-400 bg-white px-2 py-1 text-sm text-black dark:bg-black dark:text-white">
+            Follows the OS theme
+          </span>
+        </Example>
+        <Example code={'<span class="size-4 bg-[#7c3aed]">'}>
+          <span class="inline-block size-4 rounded-sm bg-[#7c3aed]" />
+        </Example>
+      </Examples>
     </>
   );
 };
