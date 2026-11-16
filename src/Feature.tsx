@@ -1,5 +1,5 @@
 import { ErrorBoundary, type Component, type ParentComponent } from 'solid-js';
-import styles from './Feature.module.css';
+import styles from './App.module.css';
 
 export const Name: ParentComponent = (props) => {
   return <h2 class={styles.name}>{props.children}</h2>;
@@ -32,6 +32,23 @@ export const Check: ParentComponent<{ state?: keyof typeof statuses; problem?: s
       <span class={`${styles.result} ${statuses[state()].class}`}>
         {(state() === 'error' && props.problem) || statuses[state()].label}
       </span>
+    </li>
+  );
+};
+
+/** A list of `Example`s, for a feature that shows how it is used instead of verifying itself. */
+export const Examples: ParentComponent = (props) => {
+  return <ul class={styles.examples}>{props.children}</ul>;
+};
+
+/** One usage example: the live result (the children), then the code that gives it. */
+export const Example: ParentComponent<{ code: string }> = (props) => {
+  return (
+    <li class={styles.example}>
+      <span class={styles.sample}>{props.children}</span>
+      <pre class={styles.code}>
+        <code>{props.code}</code>
+      </pre>
     </li>
   );
 };
