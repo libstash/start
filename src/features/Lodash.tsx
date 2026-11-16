@@ -1,39 +1,49 @@
-import { camelCase, chunk, sum, uniq } from "lodash-es";
-import { For } from "solid-js";
-import { Name, Status } from "../Feature";
+import { camelCase, chunk, countBy, debounce, maxBy, uniq } from "lodash-es";
+import { createSignal, For, onCleanup } from "solid-js";
+import { Example, Examples, Name, Status } from "../Feature";
 
-// Each check calls lodash with a fixed input and compares against a known answer.
-const checks = [
-  { call: "sum([1, 2, 3])", run: () => sum([1, 2, 3]), expected: 6 },
-  { call: "uniq([1, 1, 2])", run: () => uniq([1, 1, 2]), expected: [1, 2] },
-  { call: "chunk([1, 2, 3], 2)", run: () => chunk([1, 2, 3], 2), expected: [[1, 2], [3]] },
-  { call: 'camelCase("hello world")', run: () => camelCase("hello world"), expected: "helloWorld" },
+const people = [
+  { name: "Ada", team: "core", age: 36 },
+  { name: "Grace", team: "core", age: 85 },
+  { name: "Linus", team: "kernel", age: 56 },
 ];
 
-const results = checks.map(({ call, run, expected }) => {
-  let actual: string;
-  try {
-    actual = JSON.stringify(run());
-  } catch (error) {
-    actual = String(error);
-  }
-  const wanted = JSON.stringify(expected);
-  return { call, actual, wanted, passed: actual === wanted };
-});
+/** Calls with a fixed input; each result is computed live, by the code shown next to it. */
+const calls = [
+  { code: "chunk([1, 2, 3, 4, 5], 2)", result: () => chunk([1, 2, 3, 4, 5], 2) },
+  { code: "uniq([1, 1, 2, 3, 3])", result: () => uniq([1, 1, 2, 3, 3]) },
+  { code: 'camelCase("Hello world")', result: () => camelCase("Hello world") },
+  { code: 'countBy(people, "team")', result: () => countBy(people, "team") },
+  { code: 'maxBy(people, "age")?.name', result: () => maxBy(people, "age")?.name },
+];
 
 export default () => {
+  const [saved, setSaved] = createSignal("");
+
+  // Runs only once typing has paused for 500 ms.
+  const save = debounce(setSaved, 500);
+  onCleanup(() => save.cancel());
+
   return (
     <>
       <Name>Lodash</Name>
-      <Status state={results.every((result) => result.passed) ? "working" : "error"} />
-      <For each={results}>
-        {(result) => (
-          <p>
-            {result.passed ? "✓" : "✗"} <code>{result.call}</code> → <code>{result.actual}</code>
-            {!result.passed && <> (expected <code>{result.wanted}</code>)</>}
-          </p>
-        )}
-      </For>
+      <Status />
+      <Examples>
+        <For each={calls}>
+          {(call) => (
+            <Example code={call.code}>
+              <code>{JSON.stringify(call.result())}</code>
+            </Example>
+          )}
+        </For>
+        <Example code={"const save = debounce(setSaved, 500);\n<input onInput={(e) => save(e.currentTarget.value)} />"}>
+          {/* The field above its result, so this one example does not widen the column of all of them. */}
+          <span style={{ display: "grid", gap: "0.25rem" }}>
+            <input placeholder="Type…" size="10" maxLength="12" onInput={(event) => save(event.currentTarget.value)} />
+            <code>{JSON.stringify(saved())}</code>
+          </span>
+        </Example>
+      </Examples>
     </>
   );
 };
