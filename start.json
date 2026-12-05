@@ -2,6 +2,7 @@
   "type": "mixin",
   "files": {
     "compose.yaml": { "strategy": "patch" },
-    ".dockerignore": { "strategy": "union" }
+    ".dockerignore": { "strategy": "union" },
+    ".env.example": { "strategy": "union" }
   }
 }
