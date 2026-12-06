@@ -6,14 +6,17 @@
   "scripts": {
     "start": "vite",
     "dev": "vite",
+    "bundle-check": "vite-bundle-visualizer --open false --output /tmp/vite-bundle-visualizer/index.html && http-server /tmp/vite-bundle-visualizer --port 4174 -c-1",
     "build": "vite build",
     "serve": "vite preview"
   },
   "license": "MIT",
   "devDependencies": {
+    "http-server": "^14.1.1",
     "solid-devtools": "^0.34.3",
     "typescript": "^5.7.2",
     "vite": "^7.1.4",
+    "vite-bundle-visualizer": "^1.2.1",
     "vite-plugin-solid": "^2.11.8"
   },
   "dependencies": {
