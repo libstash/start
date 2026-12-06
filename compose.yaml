@@ -2,7 +2,6 @@ services:
   node:
     image: node:lts
     init: true
-    user: ${DOCKER_USER}
     env_file:
       - path: .env
         required: false
