@@ -1,0 +1,7 @@
+{
+  "description": "Cloudflare Worker in TypeScript, run with Wrangler",
+  "files": {
+    "package.json": { "strategy": "json" },
+    ".gitignore": { "strategy": "union" }
+  }
+}
