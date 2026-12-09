@@ -1,4 +1,5 @@
 {
+  "description": "Prettier sorting Tailwind CSS classes (prettier-plugin-tailwindcss)",
   "files": {
     "package.json": { "strategy": "json" },
     ".gitignore": { "strategy": "union" }
