@@ -1,4 +1,5 @@
 {
+  "description": "Docker Compose setup for running the project in containers",
   "type": "mixin",
   "files": {
     "compose.yaml": { "strategy": "patch" },
