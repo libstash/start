@@ -1,4 +1,5 @@
 {
+  "description": "Font Awesome icons (solid, regular and brands) with solid-fa",
   "files": {
     "package.json": { "strategy": "json" },
     ".gitignore": { "strategy": "union" }
