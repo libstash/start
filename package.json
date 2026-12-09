@@ -7,14 +7,22 @@
     "start": "vite",
     "dev": "vite",
     "build": "vite build",
-    "serve": "vite preview"
+    "serve": "vite preview",
+    "cf-typegen": "wrangler types",
+    "test": "vitest",
+    "deploy": "vite build && wrangler deploy"
   },
   "license": "MIT",
   "devDependencies": {
+    "@cloudflare/vite-plugin": "^1.72.1",
+    "@cloudflare/vitest-plugin": "^1.11.1",
+    "@types/node": "^26.6.11",
     "solid-devtools": "^0.34.5",
     "typescript": "^5.9.3",
     "vite": "^7.3.8",
-    "vite-plugin-solid": "^2.11.17"
+    "vite-plugin-solid": "^2.11.17",
+    "vitest": "~5.0.3",
+    "wrangler": "^4.172.1"
   },
   "dependencies": {
     "solid-js": "^1.9.20"

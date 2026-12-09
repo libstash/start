@@ -1,6 +1,10 @@
 {
+  "description": "Cloudflare Worker backend in worker/, run and deployed with the Solid app",
   "files": {
     "package.json": { "strategy": "json" },
     ".gitignore": { "strategy": "union" }
+  },
+  "import": {
+    "from": "cloudflare/base"
   }
 }
