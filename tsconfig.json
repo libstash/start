@@ -19,4 +19,5 @@
     "skipLibCheck": true,
   },
   "exclude": ["worker", "worker-configuration.d.ts", "test", "vitest.config.mts"],
+  "references": [{ "path": "./tsconfig.worker.json" }],
 }

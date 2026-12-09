@@ -22,7 +22,9 @@
 		"checkJs": false,
 
 		/* Disable emitting files from a compilation. */
-		"noEmit": true,
+		/* "noEmit": true, */
+		/* Referenced projects must emit: keep the output out of the linked worker/ sources. */
+		"outDir": "node_modules/.tmp/worker",
 
 		/* Ensure that each file can be safely transpiled without relying on other imports. */
 		"isolatedModules": true,
@@ -36,6 +38,7 @@
 
 		/* Skip type checking all .d.ts files. */
 		"skipLibCheck": true,
+		"composite": true,
 		"types": [
 			"./worker-configuration.d.ts",
 			"node"
