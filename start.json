@@ -1,4 +1,5 @@
 {
+  "description": "Prettier formatting, with imports organized on format",
   "files": {
     "package.json": { "strategy": "json" },
     ".gitignore": { "strategy": "union" }
