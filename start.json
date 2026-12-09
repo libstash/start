@@ -1,4 +1,5 @@
 {
+  "description": "IndexedDB storage with Dexie, with a settings table read live",
   "files": {
     "package.json": { "strategy": "json" },
     ".gitignore": { "strategy": "union" }
