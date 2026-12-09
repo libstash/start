@@ -1,4 +1,5 @@
 {
+  "description": "Favicons for every platform, generated from one SVG: `npm run favicon`",
   "files": {
     "package.json": { "strategy": "json" },
     ".gitignore": { "strategy": "union" }
