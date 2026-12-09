@@ -1,4 +1,5 @@
 {
+  "description": "Lucide icons as Solid components (lucide-solid)",
   "files": {
     "package.json": { "strategy": "json" },
     ".gitignore": { "strategy": "union" }
