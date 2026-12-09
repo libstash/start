@@ -1,4 +1,5 @@
 {
+  "description": "Lodash utilities as ES modules (lodash-es), with their types",
   "files": {
     "package.json": { "strategy": "json" },
     ".gitignore": { "strategy": "union" }
