@@ -1,4 +1,5 @@
 {
+  "description": "Node.js service in compose.yaml that installs and runs `npm run dev`",
   "type": "mixin",
   "files": {
     "compose.yaml": { "strategy": "patch" },
