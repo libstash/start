@@ -1,4 +1,5 @@
 {
+  "description": "Animations as Tailwind CSS classes with tailwindcss-motion",
   "files": {
     "package.json": {
       "strategy": "json"
