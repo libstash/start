@@ -1,4 +1,5 @@
 {
+  "description": "Installable Progressive Web App: manifest and service worker (vite-plugin-pwa)",
   "files": {
     "package.json": { "strategy": "json" },
     ".gitignore": { "strategy": "union" }
