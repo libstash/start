@@ -1,7 +1,7 @@
-import { createSignal, onMount, Show } from 'solid-js';
-import { Example, Examples, Name, Status } from '../Feature';
+import { createSignal, onMount, Show } from "solid-js";
+import { Example, Examples, Name, Status } from "../Feature";
 
-const TRANSPARENT = 'rgba(0, 0, 0, 0)';
+const TRANSPARENT = "rgba(0, 0, 0, 0)";
 
 /**
  * Whether the stylesheet Tailwind generates reached the page, as nothing else would say so: without it,
@@ -10,8 +10,8 @@ const TRANSPARENT = 'rgba(0, 0, 0, 0)';
 const verify = (button: HTMLButtonElement): string | undefined => {
   const style = getComputedStyle(button);
 
-  if (style.backgroundColor === TRANSPARENT) return 'Utility classes are not generated';
-  if (style.borderTopWidth !== '0px') return 'Preflight is not loaded, the button keeps its border';
+  if (style.backgroundColor === TRANSPARENT) return "Utility classes are not generated";
+  if (style.borderTopWidth !== "0px") return "Preflight is not loaded, the button keeps its border";
 };
 
 export default () => {
@@ -20,9 +20,9 @@ export default () => {
   /** Undefined until the examples are in the page; then the problem found, or null. */
   const [problem, setProblem] = createSignal<string | null>();
 
-  onMount(() => setProblem(button ? (verify(button) ?? null) : 'Nothing rendered'));
+  onMount(() => setProblem(button ? (verify(button) ?? null) : "Nothing rendered"));
 
-  const state = () => (problem() === undefined ? 'pending' : problem() ? 'error' : 'working');
+  const state = () => (problem() === undefined ? "pending" : problem() ? "error" : "working");
 
   return (
     <>
