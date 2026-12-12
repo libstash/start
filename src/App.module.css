@@ -108,7 +108,7 @@
 }
 
 /* A text field looks the same whether or not the project has a CSS reset that removes its border. */
-.sample input:not([type='radio'], [type='checkbox']) {
+.sample input:not([type="radio"], [type="checkbox"]) {
   padding: 0.125rem 0.375rem;
   border: 1px solid light-dark(#b6bcc6, #4a505b);
   border-radius: 0.25rem;

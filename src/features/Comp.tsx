@@ -1,4 +1,4 @@
-import { Name, Status } from '../Feature';
+import { Name, Status } from "../Feature";
 
 export default () => {
   return (
