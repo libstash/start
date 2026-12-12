@@ -1,0 +1,36 @@
+{
+  "name": "@libstash/create-start",
+  "version": "0.1.0",
+  "description": "npm create @libstash/start: starts a new project with @libstash/start",
+  "keywords": [
+    "skeleton",
+    "scaffold",
+    "starter",
+    "create"
+  ],
+  "author": "konstantin (https://github.com/kf5v)",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/libstash/start.git",
+    "directory": "packages/create-start"
+  },
+  "homepage": "https://github.com/libstash/start#readme",
+  "bugs": "https://github.com/libstash/start/issues",
+  "type": "module",
+  "bin": {
+    "create-start": "index.js"
+  },
+  "files": [
+    "index.js"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "dependencies": {
+    "@libstash/start": "0.1.0"
+  }
+}
