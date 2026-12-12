@@ -1,11 +1,9 @@
-import { lazy, type Component } from 'solid-js';
-import Feature from './Feature';
-import styles from './App.module.css';
+import { lazy, type Component } from "solid-js";
+import Feature from "./Feature";
+import styles from "./App.module.css";
 
-const features = Object.entries(
-  import.meta.glob<{ default: Component }>('./features/*.tsx'),
-).map(([path, load]) => ({
-  file: path.slice(path.lastIndexOf('/') + 1, -'.tsx'.length),
+const features = Object.entries(import.meta.glob<{ default: Component }>("./features/*.tsx")).map(([path, load]) => ({
+  file: path.slice(path.lastIndexOf("/") + 1, -".tsx".length),
   Component: lazy(load),
 }));
 
