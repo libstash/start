@@ -1,1 +1,286 @@
 @import "tailwindcss";
+
+:root {
+  color-scheme: light dark;
+
+  --page: light-dark(#f5f6f8, #0f1115);
+  --surface: light-dark(#ffffff, #171a20);
+  --sunken: light-dark(#f3f4f6, #1f232a);
+  --border: light-dark(#e3e6ea, #2a2f37);
+  --text: light-dark(#161a1f, #e7e9ec);
+  --muted: light-dark(#5d6672, #9aa3ae);
+  --faint: light-dark(#8b939e, #6b7480);
+
+  --working: light-dark(#13803d, #4ade80);
+  --working-bg: light-dark(#e7f7ed, #0f2a1a);
+  --error: light-dark(#c42b1c, #f87171);
+  --error-bg: light-dark(#fdecea, #3a1514);
+  --pending: light-dark(#a15c00, #fbbf24);
+  --pending-bg: light-dark(#fff4dc, #33270a);
+  --skipped: light-dark(#5d6672, #9aa3ae);
+  --skipped-bg: light-dark(#eef0f3, #23272e);
+
+  --mono: ui-monospace, "SFMono-Regular", "Cascadia Code", Menlo, Consolas, monospace;
+}
+
+body {
+  margin: 0;
+  background-color: var(--page);
+  color: var(--text);
+  font-family:
+    system-ui,
+    -apple-system,
+    "Segoe UI",
+    Roboto,
+    sans-serif;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* The card of one feature. */
+
+.feature {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: start;
+  gap: 0.875rem 1rem;
+  margin-bottom: 1rem;
+  padding: 1.125rem 1.25rem 1.25rem;
+  border: 1px solid var(--border);
+  border-radius: 0.75rem;
+  background-color: var(--surface);
+  box-shadow: 0 1px 2px rgb(16 24 40 / 0.04);
+  break-inside: avoid;
+}
+
+/* The heading and the status in the first row; everything else spans the card. */
+.feature > * {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+
+.feature > .heading {
+  grid-column: 1;
+}
+
+.feature > .status {
+  grid-column: 2;
+  grid-row: 1;
+}
+
+.heading {
+  display: grid;
+  gap: 0.125rem;
+}
+
+.name {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.layer {
+  color: var(--faint);
+  font-family: var(--mono);
+  font-size: 0.75rem;
+}
+
+.description {
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+/* A pill: a dot and the state. */
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.125rem 0.625rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.status::before {
+  content: "";
+  width: 0.375rem;
+  height: 0.375rem;
+  border-radius: 50%;
+  background-color: currentColor;
+}
+
+/* The checks: an icon, what is checked, and what was found at the end of the row. */
+
+.checks {
+  display: grid;
+  padding: 0;
+  border-top: 1px solid var(--border);
+  list-style: none;
+}
+
+.check {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  min-height: 2.5rem;
+  border-bottom: 1px solid var(--border);
+  font-size: 0.875rem;
+}
+
+.subject {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+.detail {
+  max-width: 55%;
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 0.8125rem;
+  text-align: right;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.check[data-state="error"] .detail {
+  color: var(--error);
+  white-space: normal;
+}
+
+/* A round icon per state: a tick, a cross, a spinner, a dash. */
+.icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 1.125rem;
+  height: 1.125rem;
+  border-radius: 50%;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.check[data-state="working"] .icon {
+  background-color: var(--working-bg);
+  color: var(--working);
+}
+
+.check[data-state="working"] .icon::before {
+  content: "✓";
+}
+
+.check[data-state="error"] .icon {
+  background-color: var(--error-bg);
+  color: var(--error);
+}
+
+.check[data-state="error"] .icon::before {
+  content: "✕";
+}
+
+.check[data-state="skipped"] .icon {
+  background-color: var(--skipped-bg);
+  color: var(--skipped);
+}
+
+.check[data-state="skipped"] .icon::before {
+  content: "–";
+}
+
+.check[data-state="pending"] .icon {
+  box-sizing: border-box;
+  border: 2px solid var(--pending-bg);
+  border-top-color: var(--pending);
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* The colors of each state, for the pills of the cards. */
+
+.status[data-state="working"] {
+  background-color: var(--working-bg);
+  color: var(--working);
+}
+
+.status[data-state="error"] {
+  background-color: var(--error-bg);
+  color: var(--error);
+}
+
+.status[data-state="pending"] {
+  background-color: var(--pending-bg);
+  color: var(--pending);
+}
+
+.status[data-state="skipped"] {
+  background-color: var(--skipped-bg);
+  color: var(--skipped);
+}
+
+/* Live samples, on a sunken strip. */
+.preview {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1rem;
+  padding: 0.75rem 1rem;
+  border-radius: 0.5rem;
+  background-color: var(--sunken);
+}
+
+/* Looks the same whether or not the project has a CSS reset (Tailwind's Preflight). */
+.button {
+  padding: 0.25rem 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 0.375rem;
+  background-color: var(--surface);
+  color: inherit;
+  font: inherit;
+  font-size: 0.8125rem;
+  cursor: pointer;
+}
+
+.button:hover {
+  border-color: var(--faint);
+}
+
+.button[aria-pressed="true"] {
+  border-color: var(--text);
+  background-color: var(--text);
+  color: var(--surface);
+}
+
+.hint {
+  padding: 0.5rem 0.75rem;
+  border-radius: 0.5rem;
+  background-color: var(--sunken);
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+
+.hint a {
+  color: light-dark(#0b63c5, #6cb6ff);
+  font-family: var(--mono);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.hint a:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.hint code {
+  color: var(--text);
+}
