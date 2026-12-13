@@ -1,74 +1,50 @@
-import { createSignal, onCleanup, onMount, Show } from 'solid-js';
-import { Check, Checks, Example, Examples, Name, Status } from '../Feature';
+import { Show } from "solid-js";
+import { Check, Checks, createCheck, Description, failed, Hint, Name, Status, working, type Result } from "../Feature";
 
 /** A path the Worker answers; Vite serves the app's own files, and passes every other request to the Worker. */
-const WORKER_PATH = '/api';
+const WORKER_PATH = "/api";
 
-type Answer = { status: number; type: string; body: string };
-
-type Result =
-  | { state: 'pending' }
-  | { state: 'working'; answer: Answer }
-  | { state: 'error'; problem: string; answer?: Answer };
-
-const failed = (problem: string, answer?: Answer): Result => ({ state: 'error', problem, answer });
+/** The DevTools of the Worker, which the Cloudflare Vite plugin serves in dev: console, sources, breakpoints. */
+const DEBUG_PATH = "/__debug";
 
 const askWorker = async (signal: AbortSignal): Promise<Result> => {
   let response: Response;
   try {
     response = await fetch(WORKER_PATH, { signal });
   } catch {
-    return failed('Unreachable');
+    return failed("Unreachable");
   }
-  const answer: Answer = {
-    status: response.status,
-    type: response.headers.get('content-type') ?? '',
-    body: await response.text(),
-  };
-  if (!response.ok) return failed(`HTTP ${answer.status}`, answer);
+
+  if (!response.ok) return failed(`HTTP ${response.status}`);
   // Without the Worker, the app's own index.html comes back instead.
-  if (answer.type.startsWith('text/html')) return failed("The app's HTML", answer);
-  return { state: 'working', answer };
+  if (response.headers.get("content-type")?.startsWith("text/html")) return failed("Got the app's HTML");
+
+  const body = (await response.text()).trim();
+  return working(body.length > 40 ? `${body.slice(0, 40)}…` : body || "Empty answer");
 };
 
 export default () => {
-  const [result, setResult] = createSignal<Result>({ state: 'pending' });
-
-  const answer = () => {
-    const current = result();
-    return current.state === 'pending' ? undefined : current.answer;
-  };
-  const problem = () => {
-    const current = result();
-    return current.state === 'error' ? current.problem : undefined;
-  };
-
-  onMount(() => {
-    const controller = new AbortController();
-    onCleanup(() => controller.abort());
-
-    askWorker(controller.signal).then((next) => {
-      if (!controller.signal.aborted) setResult(next);
-    });
-  });
+  const worker = createCheck(askWorker);
 
   return (
     <>
-      <Name>Cloudflare Worker</Name>
-      <Status state={result().state} />
+      <Name layer="solid/cloudflare">Cloudflare Worker</Name>
+      <Status results={[worker()]} />
+      <Description>
+        The Vite plugin runs the Worker in <code>worker/</code> next to the app, in the workerd runtime.
+      </Description>
       <Checks>
-        <Check state={result().state} problem={problem()}>
+        <Check result={worker()}>
           The Worker answers <code>{WORKER_PATH}</code>
         </Check>
       </Checks>
-      <Show when={answer()}>
-        {(current) => (
-          <Examples>
-            <Example code={`await (await fetch('${WORKER_PATH}')).text()`}>
-              <code>{current().body}</code>
-            </Example>
-          </Examples>
-        )}
+      <Show when={import.meta.env.DEV}>
+        <Hint>
+          Debug the Worker in its DevTools:{" "}
+          <a href={DEBUG_PATH} target="_blank" rel="noopener">
+            {DEBUG_PATH}
+          </a>
+        </Hint>
       </Show>
     </>
   );
