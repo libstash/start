@@ -35,7 +35,11 @@ export default () => {
         <Example code={'<span class="rounded-md bg-sky-600 px-2 py-1 text-sm text-white shadow">'}>
           <span class="rounded-md bg-sky-600 px-2 py-1 text-sm text-white shadow">Badge</span>
         </Example>
-        <Example code={'<button class="cursor-pointer rounded-md bg-violet-600 px-2 py-1 text-sm text-white hover:bg-violet-500 active:scale-95">'}>
+        <Example
+          code={
+            '<button class="cursor-pointer rounded-md bg-violet-600 px-2 py-1 text-sm text-white hover:bg-violet-500 active:scale-95">'
+          }
+        >
           <button
             ref={button}
             type="button"
