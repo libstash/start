@@ -1,0 +1,31 @@
+# Runs the __BASE__/__LAYER__ worktree (.worktrees/__BASE__/__LAYER__) for development.
+# Made by npm run dev:new from compose/.skel/compose.base.yaml; change it as the base needs.
+# The features' compose files extend its base service, so changes here reach them too.
+# Every file in this folder has the project name __BASE__ and a service named after its layer,
+# so all containers of the base are in one group (__BASE__-<layer>-1) and do not replace each other.
+# Start it with VS Code's "Run All Services" button, or:
+#   docker compose -f compose/__BASE__/compose.__LAYER__.yaml up
+# Open the worktree first if it is missing: npm run dev:open __BASE__/__LAYER__
+name: __BASE__
+
+services:
+  __LAYER__:
+    image: node:lts
+    user: ${DOCKER_USER}
+    init: true
+    environment:
+      HOME: /tmp
+    working_dir: /app
+    volumes:
+      # Fails if the worktree is missing, instead of making an empty folder owned by root.
+      - type: bind
+        source: ../../.worktrees/__BASE__/__LAYER__
+        target: /app
+        bind:
+          create_host_path: false
+    ports:
+      - 3000:3000
+    entrypoint: sh -c
+    command:
+      - |
+        sleep infinity

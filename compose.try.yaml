@@ -1,0 +1,78 @@
+# Tries the CLI as Users get it, from GitHub or npm: each run in a clean container, into a new
+# .test/try/<run>-<datetime> folder of this repo, to open in VS Code afterwards.
+# Run with the VS Code tasks "Try: <run>" and "Try: all" (.vscode/tasks.json), or:
+#   docker compose -f compose.try.yaml run --rm private
+# The profile keeps them out of docker compose up.
+name: try
+
+x-try: &try
+  image: node:24
+  profiles: [try]
+  init: true
+  environment:
+    HOME: /tmp
+    npm_config_yes: "true" # npx and npm create install without asking
+    npm_config_update_notifier: "false"
+    # For the vscode:// link to the new folder, as src/dev/vscode.ts makes it: the repo's path on the host (compose
+    # is run from the repo root), and VS Code's remote authority from .env.
+    REPO_DIR: ${PWD}
+    DEV_VSCODE_REMOTE: ${DEV_VSCODE_REMOTE:-}
+    # The repo of the run "private", the Dev repo: <owner>/<name> on GitHub, from .env.
+    DEV_REPO: ${DEV_REPO:-}
+  working_dir: /repo
+  volumes:
+    - .:/repo
+    - ${HOME}/.ssh:/tmp/.ssh:ro # git over SSH: npx github:..., --mode git
+  # command: [<run>, <script>]. as-user.sh starts as root only to add the user DOCKER_USER to /etc/passwd (ssh stops
+  # for a user it cannot find there; its home, /tmp, is where ~/.ssh is mounted), then runs the script as that user in
+  # a new folder.
+  entrypoint:
+    - bash
+    - /repo/scripts/as-user.sh
+    - ${DOCKER_USER:?set DOCKER_USER in .env}
+    - bash
+    - -uc
+    - |
+      dir=.test/try/$$0-$$(date +%Y%m%d-%H%M%S)
+      mkdir -p "$$dir" && cd "$$dir" || exit
+      bash -euc "$$1"
+      status=$$?
+      echo
+      echo "Project: $$dir (exit $$status)"
+      if [ -n "$$DEV_VSCODE_REMOTE" ]; then base=vscode://vscode-remote/$$DEV_VSCODE_REMOTE; else base=vscode://file; fi
+      echo "Open: $$base$$REPO_DIR/$$dir?windowId=_blank"
+      [ "$$status" = 0 ] && exit
+      # Failed (e.g. stopped with conflicts): a shell in the project, to fix and run the continue printed above.
+      if [ -t 0 ]; then
+        echo "A shell in the project: fix, run continue, then exit."
+        exec bash -i
+      fi
+      exit $$status
+
+services:
+  # The tooling and layers of the private repo: every solid feature, and docker/node.
+  private:
+    <<: *try
+    command:
+      - private
+      - |
+        : "$${DEV_REPO:?set DEV_REPO in .env}"
+        npx "github:$$DEV_REPO" create solid --repo "$$DEV_REPO" --mode git \
+          --with tailwindcss,prettier,docker/node,pwa,motion,dexie,favicon,font-awesome,lodash,lucide,bundle-check,cloudflare
+
+  # The same from the public repo, as Users without npm run it.
+  origin:
+    <<: *try
+    command:
+      - origin
+      - npx github:libstash/start create solid --repo libstash/start --mode git
+        --with tailwindcss,prettier,docker/node,pwa,motion,dexie,favicon,font-awesome,lodash,lucide,bundle-check,cloudflare
+
+  # The latest release on npm, as after publishing (.dev/docs/release.md).
+  npm:
+    <<: *try
+    command:
+      - npm
+      - |
+        npm create @libstash/start@latest solid -- --with tailwindcss
+        npx @libstash/start@latest add pwa

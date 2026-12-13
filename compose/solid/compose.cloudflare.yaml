@@ -1,0 +1,42 @@
+# Runs the solid/cloudflare worktree (.worktrees/solid/cloudflare) for development.
+# Made by npm run dev:new from compose/.skel/compose.feature.yaml; change it as the feature needs.
+# Extends the base's service in compose.base.yaml, so it follows changes to that file; only the mount is its own
+# (compose merges volumes by container path, so this /app replaces the base's).
+# The project name solid is shared by every file in this folder, so all containers of the base are in one group.
+# Add services the feature needs below, named cloudflare-<service>: service names must differ between the files.
+# Start it with VS Code's "Run All Services" button, or:
+#   docker compose -f compose/solid/compose.cloudflare.yaml up
+# Open the worktree first if it is missing: npm run dev:open solid/cloudflare
+# The feature imports cloudflare/base through committed links (worker -> ../../cloudflare/base/src). They resolve
+# against /app, so the base's worktree is mounted at /cloudflare/base, where they lead inside the container.
+# The linked code resolves its packages from that worktree, not from /app: nothing installs them there, so the
+# Worker's dependencies go in solid/cloudflare's own package.json.
+name: solid
+
+services:
+  cloudflare:
+    extends:
+      file: compose.base.yaml
+      service: base
+    volumes:
+      # Fails if the worktree is missing, instead of making an empty folder owned by root.
+      - type: bind
+        source: ../../.worktrees/solid/cloudflare
+        target: /app
+        bind:
+          create_host_path: false
+      # The imported base, where the links lead: ../../cloudflare/base from /app.
+      - type: bind
+        source: ../../.worktrees/cloudflare/base
+        target: /cloudflare/base
+        bind:
+          create_host_path: false
+    ports:
+      - 9229:9230 # The worker inspector, through cloudflare-inspector below
+  cloudflare-inspector:
+    image: node:lts
+    init: true
+    network_mode: service:cloudflare
+    depends_on:
+      - cloudflare
+    command: node -e "net.createServer((c) => stream.pipeline(c, net.connect(9229), c, () => {})).listen(9230)"
