@@ -11,7 +11,6 @@ import {
   type Component,
   type ParentComponent,
 } from "solid-js";
-import styles from "./App.module.css";
 
 /** `skipped`: the check cannot run here, e.g. something that only exists in a production build. */
 export type State = "pending" | "working" | "error" | "skipped";
@@ -71,10 +70,10 @@ export const FeatureContext = createContext<(state: State) => void>();
 /** The title of the card, with the layer that brings the feature. */
 export const Name: Component<{ children: string; layer?: string }> = (props) => {
   return (
-    <div class={styles.heading}>
-      <h2 class={styles.name}>{props.children}</h2>
+    <div class="heading">
+      <h2 class="name">{props.children}</h2>
       <Show when={props.layer}>
-        <span class={styles.layer}>{props.layer}</span>
+        <span class="layer">{props.layer}</span>
       </Show>
     </div>
   );
@@ -88,7 +87,7 @@ export const Status: Component<{ results?: Result[]; state?: State }> = (props) 
   createEffect(() => report?.(state()));
 
   return (
-    <span class={styles.status} data-state={state()}>
+    <span class="status" data-state={state()}>
       {labels[state()]}
     </span>
   );
@@ -96,12 +95,12 @@ export const Status: Component<{ results?: Result[]; state?: State }> = (props) 
 
 /** One sentence on what the card verifies. */
 export const Description: ParentComponent = (props) => {
-  return <p class={styles.description}>{props.children}</p>;
+  return <p class="description">{props.children}</p>;
 };
 
 /** A list of `Check`s. */
 export const Checks: ParentComponent = (props) => {
-  return <ul class={styles.checks}>{props.children}</ul>;
+  return <ul class="checks">{props.children}</ul>;
 };
 
 /** One verified thing: what it is (the children), then what was found, the problem, or why it did not run. */
@@ -121,11 +120,11 @@ export const Check: ParentComponent<{ result: Result }> = (props) => {
   };
 
   return (
-    <li class={styles.check} data-state={props.result.state}>
-      <span class={styles.icon} aria-label={labels[props.result.state]} />
-      <span class={styles.subject}>{props.children}</span>
+    <li class="check" data-state={props.result.state}>
+      <span class="icon" aria-label={labels[props.result.state]} />
+      <span class="subject">{props.children}</span>
       <Show when={text()}>
-        <span class={styles.detail}>{text()}</span>
+        <span class="detail">{text()}</span>
       </Show>
     </li>
   );
@@ -133,7 +132,7 @@ export const Check: ParentComponent<{ result: Result }> = (props) => {
 
 /** A strip of live samples of the feature, below its checks. */
 export const Preview: ParentComponent = (props) => {
-  return <div class={styles.preview}>{props.children}</div>;
+  return <div class="preview">{props.children}</div>;
 };
 
 /** A small button for a preview, styled by the frame, so it needs no CSS from the feature. */
@@ -141,7 +140,7 @@ export const Button: ParentComponent<{ onClick: () => void; pressed?: boolean; d
   return (
     <button
       type="button"
-      class={styles.button}
+      class="button"
       aria-pressed={props.pressed}
       disabled={props.disabled}
       onClick={() => props.onClick()}
@@ -153,13 +152,13 @@ export const Button: ParentComponent<{ onClick: () => void; pressed?: boolean; d
 
 /** What to do about a problem, usually a command to run. */
 export const Hint: ParentComponent = (props) => {
-  return <p class={styles.hint}>{props.children}</p>;
+  return <p class="hint">{props.children}</p>;
 };
 
 const Feature: ParentComponent<{ file: string; onState: (state: State) => void }> = (props) => {
   return (
     <FeatureContext.Provider value={(state) => props.onState(state)}>
-      <section class={styles.feature}>
+      <section class="feature">
         <ErrorBoundary
           fallback={(error) => (
             <>
