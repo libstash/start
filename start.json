@@ -4,13 +4,5 @@
   "files": {
     "compose.yaml": { "strategy": "patch" },
     ".dockerignore": { "strategy": "union" }
-  },
-  "notes": {
-    "added-again": {
-      "with": "docker/node",
-      "text": "Rename the second `node` service in compose.yaml and give it its own host port, as two services cannot share the name or port 3000.",
-      "files": ["compose.yaml"],
-      "check": "`docker compose config` runs without errors."
-    }
   }
 }
