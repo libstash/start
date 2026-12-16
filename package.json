@@ -1,0 +1,67 @@
+{
+  "name": "@libstash/start",
+  "version": "0.2.0",
+  "description": "Start projects from a base plus features and mixins: npx @libstash/start create",
+  "keywords": [
+    "skeleton",
+    "scaffold",
+    "starter",
+    "create"
+  ],
+  "author": "konstantin (https://github.com/kf5v)",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/libstash/start.git"
+  },
+  "homepage": "https://github.com/libstash/start#readme",
+  "bugs": "https://github.com/libstash/start/issues",
+  "type": "module",
+  "bin": {
+    "start": "dist/start.js"
+  },
+  "exports": {
+    "./create": "./dist/create.js"
+  },
+  "files": [
+    "dist",
+    "!dist/dev"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "test": "node --test test/dev.test.ts test/user.test.ts",
+    "test:pack": "node --test test/pack.test.ts",
+    "test:all": "node --test test/*.test.ts",
+    "typecheck": "tsc --noEmit -p test/tsconfig.json",
+    "format:check": "prettier --check .",
+    "dev:new": "node src/dev/index.ts new",
+    "dev:link": "node src/dev/index.ts link",
+    "dev:open": "node src/dev/index.ts open",
+    "dev:update": "node src/dev/index.ts update",
+    "dev:cascade": "node src/dev/index.ts cascade",
+    "dev:catalog": "node src/dev/index.ts catalog",
+    "dev:check": "node src/dev/index.ts check",
+    "dev:release": "node src/dev/index.ts release",
+    "dev:create": "node src/dev/index.ts create",
+    "dev:continue": "node src/dev/index.ts continue",
+    "dev:clear": "node src/dev/index.ts clear",
+    "dev:remove": "node src/dev/index.ts remove",
+    "build": "node -e \"fs.rmSync('dist',{recursive:true,force:true})\" && tsc",
+    "prepare": "npm run build"
+  },
+  "dependencies": {
+    "degit": "^3.10.1",
+    "ignore": "^7.0.14"
+  },
+  "devDependencies": {
+    "@ianvs/prettier-plugin-sort-imports": "^4.7.1",
+    "@types/node": "^26.6.6",
+    "prettier": "^3.9.10",
+    "typescript": "^7.0.2"
+  }
+}
