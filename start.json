@@ -13,6 +13,12 @@
       "text": "Add `-- --host` to `npm run dev` in compose.yaml to make Vite reachable from outside the container.",
       "files": ["compose.yaml"],
       "check": "`docker compose up`, then open http://localhost:3000"
+    },
+    "worker-inspector": {
+      "with": "docker/node",
+      "text": "Run `npx @libstash/start add docker/cloudflare-inspector` to reach the Worker DevTools (/__debug) from outside the container.",
+      "files": ["compose.yaml"],
+      "check": "`docker compose up`, then `curl localhost:9229/json` on the host lists the Worker."
     }
   }
 }
