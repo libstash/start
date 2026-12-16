@@ -1,8 +1,16 @@
 {
-  "description": "Docker Compose setup for running the project in containers",
+  "description": "Cloudflare Worker inspector (port 9229) forwarded from the node service to the host, for the Worker DevTools",
   "type": "mixin",
   "files": {
     "compose.yaml": { "strategy": "patch" },
     ".dockerignore": { "strategy": "union" }
+  },
+  "notes": {
+    "inspector-port": {
+      "with": "docker/node",
+      "text": "Add `9229:9230` to the node service's ports in compose.yaml to reach the Worker DevTools (/__debug) from the host.",
+      "files": ["compose.yaml"],
+      "check": "`docker compose up`, then `curl localhost:9229/json` on the host lists the Worker."
+    }
   }
 }

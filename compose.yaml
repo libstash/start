@@ -1,1 +1,8 @@
 services:
+  cloudflare-inspector:
+    image: node:lts
+    init: true
+    network_mode: service:node
+    depends_on:
+      - node
+    command: node -e "net.createServer((c) => stream.pipeline(c, net.connect(9229), c, () => {})).listen(9230)"
