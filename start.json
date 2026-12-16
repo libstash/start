@@ -11,6 +11,12 @@
       "text": "Add `9229:9230` to the node service's ports in compose.yaml to reach the Worker DevTools (/__debug) from the host.",
       "files": ["compose.yaml"],
       "check": "`docker compose up`, then `curl localhost:9229/json` on the host lists the Worker."
+    },
+    "added-again": {
+      "with": "{current}",
+      "text": "Rename the second service that `{current}` added to compose.yaml, and give it its own host port.",
+      "files": ["compose.yaml"],
+      "check": "`docker compose config` runs without errors."
     }
   }
 }
