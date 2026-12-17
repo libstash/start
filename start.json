@@ -8,7 +8,7 @@
   "notes": {
     "added-again": {
       "with": "{current}",
-      "text": "Rename the second service that `{current}` added to compose.yaml, and give it its own host port.",
+      "text": "Rename the new service that `{current}` added to compose.yaml, and give it its own host port.",
       "files": ["compose.yaml"],
       "check": "`docker compose config` runs without errors."
     }
