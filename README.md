@@ -2,7 +2,7 @@
 
 # Catalog
 
-What you can start a project from, and add to one. Start a project with `npm create @libstash/start <base> -- --with <feature>,...`, or add to one with `npx @libstash/start add <feature>,...`. Each comes from the tip of its branch unless you give a version: see the [README](https://github.com/libstash/start#readme).
+What you can start a project from, and add to one. Start a project with `npx @libstash/start create <base> --with <feature>,...`, or add to one with `npx @libstash/start add <feature>,...`. Each comes from the tip of its branch unless you give a version: see the [README](https://github.com/libstash/start#readme).
 
 ## Bases
 
@@ -10,7 +10,7 @@ What you can start a project from, and add to one. Start a project with `npm cre
 
 Cloudflare Worker in TypeScript, run with Wrangler
 
-Start a project: `npm create @libstash/start cloudflare`. No release yet.
+Start a project: `npx @libstash/start create cloudflare`. No release yet.
 
 Imported by `solid/cloudflare`: a project with that feature can add the features below too, as `cloudflare/<feature>`.
 
@@ -20,7 +20,7 @@ No features yet.
 
 SolidJS app with Vite and TypeScript
 
-Start a project: `npm create @libstash/start solid`. No release yet.
+Start a project: `npx @libstash/start create solid`. No release yet.
 
 | Feature                | Description                                                                    | Notes                                             | Release |
 | ---------------------- | ------------------------------------------------------------------------------ | ------------------------------------------------- | ------- |
@@ -47,6 +47,7 @@ Docker Compose setup for running the project in containers
 
 Add to any project: `npx @libstash/start add docker/<feature>`.
 
-| Feature       | Description                                                          | Notes | Release |
-| ------------- | -------------------------------------------------------------------- | ----- | ------- |
-| `docker/node` | Node.js service in compose.yaml that installs and runs `npm run dev` |       | -       |
+| Feature                       | Description                                                                                                  | Notes | Release |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------------ | ----- | ------- |
+| `docker/cloudflare-inspector` | Cloudflare Worker inspector (port 9229) forwarded from the node service to the host, for the Worker DevTools |       | -       |
+| `docker/node`                 | Node.js service in compose.yaml that installs and runs `npm run dev`                                         |       | -       |
