@@ -1,0 +1,55 @@
+# Releasing main and publishing the npm packages (.dev/docs/release.md), each in a clean container, run from the
+# repo root:
+#   docker compose -f scripts/compose.yaml run --rm release
+#   docker compose -f scripts/compose.yaml run --rm publish
+# Paths are relative to this folder: .. is the repo root. Compose reads .env from here too: scripts/.env links to the
+# root's. The profiles keep them out of docker compose up.
+name: release
+
+services:
+  # docker compose -f scripts/compose.yaml run --rm release
+  release:
+    # The LTS, as development: the test gate matches where the code was tested; CI runs every supported version.
+    image: node:lts
+    profiles: [release]
+    working_dir: /tmp
+    environment:
+      START_REPO: ${START_REPO:-} # the GitHub repo released to; default libstash/start
+      HOME: /tmp
+      GIT_AUTHOR_NAME: ${GIT_AUTHOR_NAME:?set GIT_AUTHOR_NAME in .env}
+      GIT_AUTHOR_EMAIL: ${GIT_AUTHOR_EMAIL:?set GIT_AUTHOR_EMAIL in .env}
+      GIT_COMMITTER_NAME: ${GIT_COMMITTER_NAME:?set GIT_COMMITTER_NAME in .env}
+      GIT_COMMITTER_EMAIL: ${GIT_COMMITTER_EMAIL:?set GIT_COMMITTER_EMAIL in .env}
+      # Signs the Release commit and main's commit with the host's gpg agent; release.sh requires it. A key with a
+      # passphrase must be cached in the agent: the container cannot show a passphrase prompt.
+      GIT_CONFIG_COUNT: 2
+      GIT_CONFIG_KEY_0: user.signingkey
+      GIT_CONFIG_VALUE_0: ${GIT_SIGNING_KEY:?set GIT_SIGNING_KEY in .env}
+      GIT_CONFIG_KEY_1: commit.gpgsign
+      GIT_CONFIG_VALUE_1: true
+    volumes:
+      - ..:/src
+      - ${HOME}/.ssh:/tmp/.ssh:ro # git over ssh, with the host's keys
+      - ${HOME}/.gnupg:/tmp/.gnupg:ro # gpg signing, with the host's keys and gpg agent
+    init: true
+    # as-user.sh: starts as root, then runs release.sh as DOCKER_USER
+    entrypoint:
+      [bash, /src/scripts/as-user.sh, "${DOCKER_USER:?set DOCKER_USER in .env}", bash, /src/scripts/release.sh]
+
+  # docker compose -f scripts/compose.yaml run --rm publish
+  publish:
+    # The LTS, for the newest npm of its line.
+    image: node:lts
+    profiles: [publish]
+    working_dir: /app
+    # git runs as root here, and /src belongs to the host user: trust it in every process, a shell included
+    environment:
+      GIT_CONFIG_COUNT: 1
+      GIT_CONFIG_KEY_0: safe.directory
+      GIT_CONFIG_VALUE_0: /src
+    volumes:
+      - ..:/src:ro
+    tmpfs:
+      - /root
+    init: true
+    entrypoint: [bash, /src/scripts/npm-publish.sh]

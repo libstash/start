@@ -1,0 +1,16 @@
+services:
+  node:
+    image: node:lts
+    user: ${DOCKER_USER}
+    env_file: .env
+    environment:
+      HOME: /tmp
+    working_dir: /app
+    volumes:
+      - .:/app
+    init: true
+    entrypoint: sh -c
+    command:
+      - |
+        npm install
+        sleep infinity
