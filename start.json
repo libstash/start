@@ -5,7 +5,13 @@
     ".gitignore": { "strategy": "union" }
   },
   "import": {
-    "from": "cloudflare/base"
+    "from": "cloudflare/base",
+    "paths": {
+      ".vscode": ".vscode",
+      "AGENTS.md": "AGENTS.md",
+      "vitest.config.mts": "vitest.config.mts",
+      "worker": "src"
+    }
   },
   "notes": {
     "vite-host": {
