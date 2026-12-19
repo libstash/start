@@ -1,0 +1,60 @@
+{
+  // The runs of .vscode/compose.try.yaml: the CLI as Users get it, into .test/try/<run>-<datetime>.
+  // A run that fails leaves a shell in its project, in the task's terminal: fix, run continue, then exit.
+  // "Try: local" runs dev:create on this machine instead, against the local branches, into .test/<datetime>;
+  // If it fails, a shell at the repo root stays open in the task's terminal: fix, run npm run dev:continue, then exit.
+  // "Try: catalog" writes the catalog from origin to .test/catalog and opens Claude Code there, in a container that
+  // sees only that folder: prompt it as a User would (CLAUDE_CODE_OAUTH_TOKEN in .env, see compose.try.yaml).
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Try: local",
+      "detail": "npm run dev:create solid --with every solid feature and docker/node, from the local branches",
+      "type": "shell",
+      "command": "npm run dev:create solid -- --with tailwindcss,prettier,docker/node,pwa,motion,dexie,favicon,font-awesome,lodash,lucide,bundle-check,cloudflare || { echo \"A shell at the repo root: fix, run dev:continue, then exit.\"; bash -i; }",
+      "problemMatcher": [],
+      "presentation": { "reveal": "always", "focus": true, "panel": "dedicated" }
+    },
+    {
+      "label": "Try: private",
+      "detail": "npx github:$DEV_REPO create solid (DEV_REPO in .env) --with every solid feature and docker/node",
+      "type": "shell",
+      "command": "docker compose -f .vscode/compose.try.yaml --project-directory . run --rm private",
+      "problemMatcher": [],
+      "presentation": { "reveal": "always", "focus": true, "panel": "dedicated" }
+    },
+    {
+      "label": "Try: origin",
+      "detail": "npx github:libstash/start create solid --with every solid feature and docker/node",
+      "type": "shell",
+      "command": "docker compose -f .vscode/compose.try.yaml --project-directory . run --rm origin",
+      "problemMatcher": [],
+      "presentation": { "reveal": "always", "focus": true, "panel": "dedicated" }
+    },
+    {
+      "label": "Catalog: write .test/catalog",
+      "detail": "A new .test/catalog with only the catalog from origin in it, for Try: catalog",
+      "type": "shell",
+      "command": "sudo rm -rf .test/catalog && npm run dev:catalog -- --origin --out .test/catalog/CATALOG.md",
+      "problemMatcher": [],
+      "hide": true
+    },
+    {
+      "label": "Try: catalog",
+      "detail": "Claude Code in .test/catalog, with only a new catalog from origin there, to try its steps for AI agents",
+      "type": "shell",
+      "dependsOn": "Catalog: write .test/catalog",
+      "command": "docker compose -f .vscode/compose.try.yaml --project-directory . run --rm catalog",
+      "problemMatcher": [],
+      "presentation": { "reveal": "always", "focus": true, "panel": "dedicated" }
+    },
+    {
+      "label": "Try: npm",
+      "detail": "npm create @libstash/start@latest solid -- --with tailwindcss, then add pwa",
+      "type": "shell",
+      "command": "docker compose -f .vscode/compose.try.yaml --project-directory . run --rm npm",
+      "problemMatcher": [],
+      "presentation": { "reveal": "always", "focus": true, "panel": "dedicated" }
+    }
+  ]
+}

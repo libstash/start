@@ -1,0 +1,40 @@
+# Runs the solid/base worktree (.worktrees/solid/base) for development.
+# Made by npm run dev:new from compose/.skel/compose.base.yaml; change it as the base needs.
+# The features' compose files extend its base service, so changes here reach them too.
+# Every file in this folder has the project name solid and a service named after its layer,
+# so all containers of the base are in one group (solid-<layer>-1) and do not replace each other.
+# Start it with VS Code's "Run All Services" button, or:
+#   docker compose -f compose/solid/compose.base.yaml up
+# Open the worktree first if it is missing: npm run dev:open solid/base
+name: solid
+
+services:
+  base:
+    image: node:lts
+    user: ${DOCKER_USER}
+    init: true
+    environment:
+      HOME: /tmp
+    working_dir: /app
+    volumes:
+      # Fails if the worktree is missing, instead of making an empty folder owned by root.
+      - type: bind
+        source: ../../.worktrees/solid/base
+        target: /app
+        bind:
+          create_host_path: false
+      # The host's npm cache (npm's default path with HOME=/tmp), shared by every layer and docker-node.
+      # Fails if ~/.npm is missing, instead of making it owned by root.
+      - type: bind
+        source: ${HOME}/.npm
+        target: /tmp/.npm
+        bind:
+          create_host_path: false
+    ports:
+      - 3000:3000
+      - 4173:4173
+    entrypoint: sh -c
+    command:
+      - |
+        npm install
+        npm run dev -- --host

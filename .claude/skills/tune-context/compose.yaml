@@ -1,0 +1,34 @@
+# The reader of /tune-context: Claude Code answering $PROMPT, with the version $VERSION read-only at /context and an
+# empty /work (tmpfs, gone after the call). A new HOME, so no CLAUDE.md, memories or history; signed in with
+# CLAUDE_CODE_OAUTH_TOKEN from the root .env. Prints one JSON object (valid YAML), see answer.mjs.
+# The npm cache is the host's, so npx installs Claude Code once. Run from the repo root:
+#   VERSION=<abs path> PROMPT=<prompt> TIMEOUT=300 docker compose -f .claude/skills/tune-context/compose.yaml --project-directory . run --rm -T reader
+name: tune-context
+
+services:
+  reader:
+    image: node:lts
+    init: true
+    user: ${DOCKER_USER:?set DOCKER_USER in .env}
+    environment:
+      HOME: /tmp
+      npm_config_yes: "true"
+      npm_config_update_notifier: "false"
+      npm_config_cache: /npm-cache
+      CLAUDE_CODE_OAUTH_TOKEN: ${CLAUDE_CODE_OAUTH_TOKEN:?set CLAUDE_CODE_OAUTH_TOKEN in .env}
+      PROMPT: ${PROMPT:?}
+      TIMEOUT: ${TIMEOUT:-300}
+    working_dir: /work
+    tmpfs:
+      - /work:mode=1777
+    volumes:
+      - ${VERSION:?}:/context:ro
+      - ${HOME}/.npm:/npm-cache
+      - ./.claude/skills/tune-context/answer.mjs:/answer.mjs:ro
+    entrypoint:
+      - bash
+      - -c
+      - |
+        set -o pipefail
+        echo '{"hasCompletedOnboarding": true, "projects": {"/work": {"hasTrustDialogAccepted": true}}}' > "$$HOME/.claude.json"
+        timeout "$$TIMEOUT" npx @anthropic-ai/claude-code -p "$$PROMPT" --add-dir /context --output-format stream-json --verbose < /dev/null | node /answer.mjs

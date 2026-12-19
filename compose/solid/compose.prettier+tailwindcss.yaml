@@ -1,0 +1,23 @@
+# Runs the solid/prettier+tailwindcss worktree (.worktrees/solid/prettier+tailwindcss) for development.
+# Made by npm run dev:new from compose/.skel/compose.feature.yaml; change it as the feature needs.
+# Extends the base's service in compose.base.yaml, so it follows changes to that file; only the mount is its own
+# (compose merges volumes by container path, so this /app replaces the base's).
+# The project name solid is shared by every file in this folder, so all containers of the base are in one group.
+# Add services the feature needs below, named prettier_tailwindcss-<service>: service names must differ between the files.
+# Start it with VS Code's "Run All Services" button, or:
+#   docker compose -f compose/solid/compose.prettier+tailwindcss.yaml up
+# Open the worktree first if it is missing: npm run dev:open solid/prettier+tailwindcss
+name: solid
+
+services:
+  prettier_tailwindcss:
+    extends:
+      file: compose.base.yaml
+      service: base
+    volumes:
+      # Fails if the worktree is missing, instead of making an empty folder owned by root.
+      - type: bind
+        source: ../../.worktrees/solid/prettier+tailwindcss
+        target: /app
+        bind:
+          create_host_path: false

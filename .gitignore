@@ -1,0 +1,21 @@
+node_modules
+
+.env
+# Links to the root .env, so compose files in compose/<base>/ and scripts/ can read it
+!compose/*/.env
+!scripts/.env
+
+.worktrees/
+
+.test/
+
+dist/
+
+# Personal VS Code workspace files
+*.code-workspace
+
+.dev/
+
+
+# The runs of /tune-context: the case files, context/ and promoted/ of each context are kept
+.tune-context/*/runs/
