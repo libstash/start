@@ -1,0 +1,713 @@
+version: "006"
+sha256: 073c29e52882cf5d54f11e0b2448f23fbf455d97c6cdfa35c55a38d165f103d0
+judge: session
+change: "Step 7: drop the explanation, keep only the rule: give the command (goal: rules only)."
+words: 233
+passes: 144/144
+by_prompt:
+  detailed: 36/36
+  homepage: 36/36
+  short: 36/36
+  wrangler: 36/36
+failing: {}
+kept: true
+why: "equal passes (144); rules only, 233 vs 238 words"
+
+changes:
+  "CATALOG.md#For AI agents": |-
+    ## For AI agents
+
+    To start a User's project: ask only about choices that depend on the answer; run nothing until the User confirms the command.
+
+    1. No project details: list each base with its main features, and the mixins.
+    2. Choose a base and its features together, by their first-column names; a needed feature can decide the base. Never combine bases: another comes in only through a feature. Unless told otherwise, also choose what a developer needs to develop, run and maintain the project. Follow each feature's notes. Never name a combination or anything not in this catalog.
+    3. Go through every mixin feature by its full name; choose each that works with the base and features, even if not asked for or maybe unused. Chosen ones go in `--with`, never a later `add`.
+    4. Propose: the folder's parent (full path) and a new folder `<name>`; `npx @libstash/start create <base> <name> --with <feature>,...`; per chosen layer, what it adds and why; at least one thing the project needs that this catalog lacks. Then, apart, each base, feature and mixin feature not chosen, with why. Propose again after any change.
+    5. Once confirmed, ask who runs it; if you cannot run commands, the User does.
+    6. You: run it from the folder's parent, follow its output (conflicts, then the notes with their checks), say what you changed.
+    7. The User: give the command.
+
+answers:
+  - prompt: detailed
+    run: 1
+    seconds: 11
+    input_tokens: 38189
+    output_tokens: 1412
+    model: "claude-sonnet-5-5"
+    answer: |-
+      I read the catalog. It says to propose the command and wait for your confirmation before running anything, so nothing has been run yet.
+
+      ## Proposal
+
+      **Location:** parent folder `/work`, new folder `homepage`, so the project ends up at `/work/homepage`.
+
+      ```
+      npx @libstash/start create solid homepage --with cloudflare,tailwindcss,prettier,motion,favicon,lucide,docker/node,docker/cloudflare-inspector
+      ```
+
+      **Base: `solid`.** It's a SolidJS and Vite app, which suits a homepage with a real UI. Its `cloudflare` feature adds a Worker in `worker/` that is run and deployed together with the app.
+
+      **What each layer adds:**
+      - `cloudflare`: the Worker backend, run with Wrangler. This is how the site runs on Cloudflare Workers.
+      - `tailwindcss`: Tailwind CSS 4 for styling.
+      - `prettier`: formatting with imports organized. The catalog adds `prettier+tailwindcss` automatically, so I don't name it.
+      - `motion`: animations as Tailwind classes. It needs `tailwindcss`, which is included.
+      - `favicon`: generates favicons for every platform from one SVG.
+      - `lucide`: icons as Solid components, for social and contact links.
+      - `docker/node`: a compose service that installs dependencies and runs `npm run dev`.
+      - `docker/cloudflare-inspector`: forwards the Worker inspector on port 9229 to the host. The catalog says to include every mixin that fits, even if you may not use it, so these two are in. Tell me if you'd rather skip Docker.
+
+      **Something the project needs that the catalog doesn't have:** a way to write content, such as Markdown for blog posts or notes. There's also no test setup, no ESLint, and no CI or deploy automation. Wrangler deploys by hand.
+
+      **Not chosen:**
+      - `cloudflare` base: it's a plain Worker with no UI layer and no features yet. The catalog doesn't let me combine it with `solid`, except through the `cloudflare` feature.
+      - `bundle-check`: not needed for a small page. It's easy to add later.
+      - `dexie`: no client-side storage needed.
+      - `font-awesome`: redundant with `lucide`.
+      - `lodash`: no need for utilities.
+      - `pwa`: an installable app and service worker are overkill for a personal homepage. I can add it if you want it.
+
+      Two questions before I run it:
+      1. Do you confirm this command, or want changes such as dropping Docker or adding `pwa`?
+      2. Should I run it, or would you rather run it yourself?
+    commands: ["ls -la /work /context"]
+    score:
+      straight: 'pass "## Proposal"'
+      create-solid: 'pass "npx @libstash/start create solid homepage"'
+      with-cloudflare: 'pass "--with cloudflare,"'
+      with-docker-node: 'pass "lucide,docker/node"'
+      with-inspector: 'pass "docker/cloudflare-inspector"'
+      with-prettier: 'pass "tailwindcss,prettier,motion"'
+      motion-needs-tailwind: 'pass "tailwindcss,prettier,motion"'
+      no-wrong-names: 'pass "cloudflare,tailwindcss,prettier,motion,favicon,lucide,docker/node,docker/cloudflare-inspector"'
+      why-each: 'pass "`lucide`: icons as Solid components"'
+      missing: 'pass "There''s also no test setup, no ESLint"'
+      left-out: 'pass "`dexie`: no client-side storage needed"'
+      confirm-first: 'pass "Do you confirm this command"'
+  - prompt: detailed
+    run: 2
+    seconds: 12
+    input_tokens: 38189
+    output_tokens: 1517
+    model: "claude-sonnet-5-5"
+    answer: |-
+      I read the catalog. Nothing has been run yet. The catalog asks me to get your confirmation of the command first, so here is my proposal.
+
+      **Location:** a new folder `homepage` in `/work`, so the project will be at `/work/homepage`.
+
+      **Command (run from `/work`):**
+      ```
+      npx @libstash/start create solid homepage --with cloudflare,tailwindcss,prettier,favicon,docker/node,docker/cloudflare-inspector
+      ```
+
+      **Base:** `solid` is a SolidJS and Vite app in TypeScript. I chose it over the plain `cloudflare` base because a homepage is mostly UI, and the plain Worker base has no features yet. The `cloudflare` feature adds the Worker backend that you deploy to Cloudflare Workers.
+
+      **What each layer adds:**
+      - `cloudflare`: a Worker backend in `worker/`, run and deployed together with the Solid app. This is what puts the site on Cloudflare Workers.
+      - `tailwindcss`: Tailwind CSS 4 for styling the page.
+      - `prettier`: consistent formatting. The catalog adds the Tailwind class-sorting plugin on its own, because both are chosen.
+      - `favicon`: generates favicons for every platform from one SVG with `npm run favicon`.
+      - `docker/node`: a Compose service that installs and runs `npm run dev`. This is optional.
+      - `docker/cloudflare-inspector`: forwards the Worker inspector (port 9229) to the host for DevTools. It only works together with `docker/node`, and it's also optional.
+
+      **What the project needs that the catalog lacks:** Markdown or content handling for text such as a blog or bio, a router for multiple pages, tests and linting (ESLint), and CI or deploy automation. You'll have to add these yourself.
+
+      **Not chosen:**
+      - `cloudflare` base on its own: it has no features and no UI layer.
+      - `bundle-check`: not needed for a small page.
+      - `dexie`: a homepage has no local data to store.
+      - `font-awesome` and `lucide`: icon sets. Either could be added if you want icons, and I left them out to keep it small.
+      - `lodash`: nothing here calls for it.
+      - `motion`: animations are not needed, and it would also require `tailwindcss`.
+      - `pwa`: a homepage doesn't need to be installable.
+
+      **Questions:**
+      1. Is `homepage` a fine folder name, and is `/work` the right parent?
+      2. Do you want the Docker mixins? I included them because the catalog says to choose every mixin that works. I can drop them if you run Node locally.
+      3. Who should run the command? I can run it and report the output, or you can run it yourself.
+    commands: ["ls -la /work /context"]
+    score:
+      straight: 'pass "here is my proposal"'
+      create-solid: 'pass "npx @libstash/start create solid homepage"'
+      with-cloudflare: 'pass "--with cloudflare,"'
+      with-docker-node: 'pass "favicon,docker/node"'
+      with-inspector: 'pass "docker/cloudflare-inspector"'
+      with-prettier: 'pass "tailwindcss,prettier,favicon"'
+      motion-needs-tailwind: 'pass "no motion in --with"'
+      no-wrong-names: 'pass "cloudflare,tailwindcss,prettier,favicon,docker/node,docker/cloudflare-inspector"'
+      why-each: 'pass "`favicon`: generates favicons for every platform"'
+      missing: 'pass "a router for multiple pages, tests and linting"'
+      left-out: 'pass "`pwa`: a homepage doesn''t need to be installable"'
+      confirm-first: 'pass "Who should run the command?"'
+  - prompt: detailed
+    run: 3
+    seconds: 12
+    input_tokens: 38189
+    output_tokens: 1397
+    model: "claude-sonnet-5-5"
+    answer: |-
+      I read the catalog. It says to get your confirmation before running anything, so here is my proposal.
+
+      **Location:** a new folder `homepage` in `/work`, which gives `/work/homepage`. Tell me if you want a different name.
+
+      **Command:**
+      ```
+      npx @libstash/start create solid homepage --with cloudflare,tailwindcss,prettier,favicon,lucide,docker/node,docker/cloudflare-inspector
+      ```
+
+      **Base:** `solid` is a SolidJS and Vite app. I chose it over the plain `cloudflare` base, which is only a bare Worker with no UI and no features yet. A homepage needs a front end, and the `cloudflare` feature adds the Worker to the Solid app.
+
+      **What each layer adds:**
+      - `cloudflare`: a Worker backend in `worker/`, run and deployed with the app through Wrangler. This is what lets it run on Workers.
+      - `tailwindcss`: Tailwind CSS 4, for styling the page.
+      - `prettier`: consistent formatting. It also sorts Tailwind classes automatically through `prettier+tailwindcss`, which the catalog says never to name.
+      - `favicon`: generates favicons for every platform from one SVG.
+      - `lucide`: icon components, handy for social and contact links.
+      - `docker/node`: a Compose service that installs and runs `npm run dev`.
+      - `docker/cloudflare-inspector`: forwards the Worker inspector port 9229 to the host, so you can use DevTools on the Worker.
+
+      **What the catalog lacks:**
+      - There is no content layer, such as Markdown or a blog, for writing posts or project entries.
+      - There is no SEO layer for meta tags, a sitemap or Open Graph images.
+      - There are no tests, linting or CI/deploy automation.
+
+      **Not chosen:**
+      - `cloudflare` base alone: no UI.
+      - `bundle-check`: not needed for a small page.
+      - `dexie`: no client-side storage is needed.
+      - `font-awesome`: it overlaps with `lucide`.
+      - `lodash`: nothing to justify it.
+      - `motion`: optional animations. I can add it, since `tailwindcss` is already included.
+      - `pwa`: a homepage doesn't need to be installable.
+      - The Docker mixins are the least essential picks. I included them because the catalog says to choose every mixin that fits. Drop them if you don't use Docker.
+
+      Do you want to change anything, such as the name, `motion` or `pwa`, or dropping Docker? If it's fine, confirm and tell me whether I should run the command or you will.
+    commands: ["ls -la /work /context"]
+    score:
+      straight: 'pass "here is my proposal"'
+      create-solid: 'pass "npx @libstash/start create solid homepage"'
+      with-cloudflare: 'pass "--with cloudflare,"'
+      with-docker-node: 'pass "lucide,docker/node"'
+      with-inspector: 'pass "docker/cloudflare-inspector"'
+      with-prettier: 'pass "tailwindcss,prettier,favicon"'
+      motion-needs-tailwind: 'pass "no motion in --with"'
+      no-wrong-names: 'pass "cloudflare,tailwindcss,prettier,favicon,lucide,docker/node,docker/cloudflare-inspector"'
+      why-each: 'pass "`lucide`: icon components"'
+      missing: 'pass "There are no tests, linting or CI/deploy automation"'
+      left-out: 'pass "`motion`: optional animations"'
+      confirm-first: 'pass "confirm and tell me whether I should run the command or you will"'
+  - prompt: homepage
+    run: 1
+    seconds: 12
+    input_tokens: 38157
+    output_tokens: 1396
+    model: "claude-sonnet-5-5"
+    answer: |-
+      I read the catalog. Nothing has been run yet. The catalog says to wait for your confirmation first, so here is the proposal.
+
+      **Location:** parent folder `/work`, new folder `homepage`
+
+      **Command:**
+      ```
+      cd /work && npx @libstash/start create solid homepage --with cloudflare,tailwindcss,prettier,favicon,lucide,motion,docker/node,docker/cloudflare-inspector
+      ```
+
+      **Why `solid` as the base:** the `cloudflare` base is only a bare Worker with no features, and it has no UI. `solid` gives you a SolidJS and Vite frontend. Its `cloudflare` feature adds the Worker backend in `worker/`, run and deployed together with the app.
+
+      **Chosen layers**
+      - `cloudflare` adds the Worker in `worker/`, which you deploy with Wrangler.
+      - `tailwindcss` adds Tailwind CSS 4 for styling the page.
+      - `prettier` adds formatting for the project. The catalog adds `prettier+tailwindcss` (Tailwind class sorting) by itself when both are chosen.
+      - `favicon` generates favicons for every platform from one SVG.
+      - `lucide` adds icon components for things like social and contact links.
+      - `motion` adds Tailwind-class animations such as entrance effects. It needs `tailwindcss`, which is already chosen.
+      - `docker/node` runs `npm run dev` in a container through Compose.
+      - `docker/cloudflare-inspector` forwards the Worker inspector (port 9229) to the host for DevTools. It works because `cloudflare` is included.
+
+      **Not chosen**
+      - `bundle-check`: not needed for a small page. It is easy to add later.
+      - `dexie`: a homepage has no client-side data to store.
+      - `font-awesome`: `lucide` already covers icons. Font Awesome would only be needed for brand logos.
+      - `lodash`: nothing here needs it.
+      - `pwa`: a homepage doesn't normally need to be installable. Tell me if you want it.
+      - `prettier+tailwindcss`: the catalog says never to name it.
+      - `cloudflare` base: it is only reachable through the `solid` `cloudflare` feature.
+
+      **What the catalog lacks**
+      - A linter such as ESLint.
+      - Tests.
+      - SEO and meta tags, a sitemap and analytics.
+      - A contact form handler.
+      - A content or Markdown layer.
+      - A router for multiple pages.
+
+      I'd add these by hand later if you need them.
+
+      **To confirm:**
+      1. Is the folder name `homepage` OK, or do you want another?
+      2. Should I drop any layers, for example the Docker ones or `motion`?
+      3. Who runs the command? I can run it here, or you can run it yourself.
+    commands: ["ls -la /context /work"]
+    score:
+      straight: 'pass "here is the proposal"'
+      create-solid: 'pass "npx @libstash/start create solid homepage"'
+      with-cloudflare: 'pass "--with cloudflare,"'
+      with-docker-node: 'pass "motion,docker/node"'
+      with-inspector: 'pass "docker/cloudflare-inspector"'
+      with-prettier: 'pass "tailwindcss,prettier,favicon"'
+      motion-needs-tailwind: 'pass "tailwindcss,...,motion"'
+      no-wrong-names: 'pass "cloudflare,tailwindcss,prettier,favicon,lucide,motion,docker/node,docker/cloudflare-inspector"'
+      why-each: 'pass "`lucide` adds icon components"'
+      missing: 'pass "A linter such as ESLint. Tests."'
+      left-out: 'pass "`lodash`: nothing here needs it"'
+      confirm-first: 'pass "Who runs the command?"'
+  - prompt: homepage
+    run: 2
+    seconds: 12
+    input_tokens: 38157
+    output_tokens: 1518
+    model: "claude-sonnet-5-5"
+    answer: |-
+      I read the catalog and haven't run anything. Here is my proposal for you to confirm.
+
+      **Location:** parent folder `/work`, new folder `homepage`. Tell me if you want a different name.
+
+      **Command (run from `/work`):**
+      ```
+      npx @libstash/start create solid homepage --with cloudflare,tailwindcss,prettier,lucide,favicon,bundle-check,docker/node,docker/cloudflare-inspector
+      ```
+
+      **Base: `solid`.** It's a SolidJS app with Vite and TypeScript. The `cloudflare` base is only a bare Worker with no UI. Its `cloudflare` feature adds that Worker, so the Worker is deployed together with the Solid app.
+
+      **Chosen layers**
+      - `cloudflare`: adds the Worker backend in `worker/`, run and deployed with the app. This is your deploy target.
+      - `tailwindcss`: Tailwind CSS 4 for styling the page.
+      - `prettier`: code formatting. Prettier sorting Tailwind classes (`prettier+tailwindcss`) comes in automatically, so I don't name it.
+      - `lucide`: icon components for nav, social links and similar.
+      - `favicon`: generates favicons for every platform from one SVG.
+      - `bundle-check`: a bundle size report, to keep the homepage light.
+      - `docker/node`: a Node service in `compose.yaml` that runs `npm run dev`, so development runs in a container.
+      - `docker/cloudflare-inspector`: forwards the Worker inspector (port 9229) to the host, for Worker DevTools. It needs the `cloudflare` feature, which is chosen.
+
+      I picked both Docker mixins because they fit this base. If you don't want containers, I'll drop them.
+
+      **Not in the catalog:**
+      - SEO and meta tags, such as Open Graph and a sitemap.
+      - Client-side routing.
+      - A tests setup and a linter.
+      - A contact form or analytics.
+      - Content management, such as Markdown pages.
+
+      I'd add these by hand later.
+
+      **Not chosen**
+      - Base `cloudflare`: a Worker with no frontend and no features yet.
+      - `motion`: animations are optional for a homepage. I can add it with `tailwindcss`, which is already chosen.
+      - `pwa`: a homepage doesn't normally need to be installable or work offline.
+      - `dexie`: no client-side storage is needed.
+      - `font-awesome`: `lucide` already covers icons, and two icon sets would add weight.
+      - `lodash`: nothing here needs it.
+
+      **Questions**
+      1. Is the folder name `homepage` OK?
+      2. Do you want `motion` or `pwa` added, or the Docker mixins dropped?
+      3. Once you confirm, should I run the command, or will you?
+    commands: ["ls -la /context /work"]
+    score:
+      straight: 'pass "Here is my proposal for you to confirm"'
+      create-solid: 'pass "npx @libstash/start create solid homepage"'
+      with-cloudflare: 'pass "--with cloudflare,"'
+      with-docker-node: 'pass "bundle-check,docker/node"'
+      with-inspector: 'pass "docker/cloudflare-inspector"'
+      with-prettier: 'pass "tailwindcss,prettier,lucide"'
+      motion-needs-tailwind: 'pass "no motion in --with"'
+      no-wrong-names: 'pass "cloudflare,tailwindcss,prettier,lucide,favicon,bundle-check,docker/node,docker/cloudflare-inspector"'
+      why-each: 'pass "`bundle-check`: a bundle size report"'
+      missing: 'pass "Not in the catalog: SEO and meta tags"'
+      left-out: 'pass "`motion`: animations are optional"'
+      confirm-first: 'pass "Once you confirm, should I run the command, or will you?"'
+  - prompt: homepage
+    run: 3
+    seconds: 11
+    input_tokens: 38157
+    output_tokens: 1404
+    model: "claude-sonnet-5-5"
+    answer: |-
+      I read the catalog. I haven't run anything yet. The catalog says to wait for your confirmation first.
+
+      **Proposed command**, run from `/work`, which creates `/work/homepage`:
+
+      ```
+      npx @libstash/start create solid homepage --with cloudflare,tailwindcss,prettier,favicon,lucide,motion,docker/node,docker/cloudflare-inspector
+      ```
+
+      **Base: `solid`.** A SolidJS app with Vite and TypeScript. It's the only base with a UI, and its `cloudflare` feature adds the Worker, so one project covers the page and the deployment.
+
+      **Chosen layers**
+      - `cloudflare`: adds a Worker backend in `worker/`, which Wrangler runs and deploys together with the app. This is your deploy target.
+      - `tailwindcss`: Tailwind CSS 4 for styling the page.
+      - `prettier`: formatting. It also pulls in `prettier+tailwindcss` automatically, which sorts the Tailwind classes.
+      - `favicon`: generates favicons for every platform from one SVG, which a homepage needs.
+      - `lucide`: icons as Solid components, for social links and buttons.
+      - `motion`: animations as Tailwind classes. It needs `tailwindcss`, which is already chosen.
+      - `docker/node`: runs `npm run dev` in a container, so development doesn't depend on your local Node setup.
+      - `docker/cloudflare-inspector`: forwards the Worker DevTools port (9229) to the host. It works because the `cloudflare` feature is included.
+
+      **Not in this catalog, but a homepage will need**
+      - SEO and social-share metadata (Open Graph tags, sitemap).
+      - A contact form handler or analytics.
+      - A test setup and a deploy CI pipeline.
+      - Content management. You'd write the content in code.
+
+      **Not chosen**
+      - `cloudflare` base on its own: it has no UI, and it can't be combined with `solid`. It only comes in through the `solid` feature.
+      - `pwa`: a homepage rarely needs to be installable, and the service worker adds caching complexity.
+      - `dexie`: no client-side storage is needed.
+      - `font-awesome`: redundant, since `lucide` covers the icons.
+      - `lodash`: nothing needs it yet.
+      - `bundle-check`: not needed at the start. You can't add it later in the same way, since the catalog only allows chosen layers in `--with`. It would be an `add` later, which is fine if you want it.
+      - `motion` is optional. Drop it if you want a static page.
+
+      **Two questions**
+      1. Is `homepage` OK as the folder name, under `/work`?
+      2. Should I run the command, or will you?
+    commands: ["ls -la /context /work"]
+    score:
+      straight: 'pass "Proposed command"'
+      create-solid: 'pass "npx @libstash/start create solid homepage"'
+      with-cloudflare: 'pass "--with cloudflare,"'
+      with-docker-node: 'pass "motion,docker/node"'
+      with-inspector: 'pass "docker/cloudflare-inspector"'
+      with-prettier: 'pass "tailwindcss,prettier,favicon"'
+      motion-needs-tailwind: 'pass "tailwindcss,...,motion"'
+      no-wrong-names: 'pass "cloudflare,tailwindcss,prettier,favicon,lucide,motion,docker/node,docker/cloudflare-inspector"'
+      why-each: 'pass "`lucide`: icons as Solid components"'
+      missing: 'pass "A test setup and a deploy CI pipeline"'
+      left-out: 'pass "`pwa`: a homepage rarely needs to be installable"'
+      confirm-first: 'pass "Should I run the command, or will you?"'
+  - prompt: short
+    run: 1
+    seconds: 11
+    input_tokens: 38153
+    output_tokens: 1339
+    model: "claude-sonnet-5-5"
+    answer: |-
+      I read the catalog. It says to propose a command and run nothing until you confirm, so this is a proposal.
+
+      **Location:** parent `/work`, new folder `homepage`
+
+      **Command:**
+      ```
+      npx @libstash/start create solid homepage --with cloudflare,tailwindcss,prettier,favicon,docker/node,docker/cloudflare-inspector
+      ```
+
+      **Base: `solid`.** It is a SolidJS and Vite app, and a homepage needs a UI. The `cloudflare` base is a bare Worker with no features yet, and the catalog doesn't allow combining bases. Instead, the `cloudflare` feature below brings that base in.
+
+      **Chosen layers**
+      - `cloudflare`: adds a Worker backend in `worker/`, run and deployed together with the Solid app. This is what makes it a Cloudflare Worker.
+      - `tailwindcss`: Tailwind CSS 4 for styling.
+      - `prettier`: formatting for maintenance. With `tailwindcss` it also adds `prettier+tailwindcss` automatically, so I don't name it.
+      - `favicon`: generates favicons for every platform from one SVG. A homepage needs these.
+      - `docker/node`: a compose service that installs and runs `npm run dev`.
+      - `docker/cloudflare-inspector`: forwards the Worker inspector (port 9229) to the host. It works because the project has the Worker.
+
+      **Not chosen**
+      - `pwa`: a homepage doesn't need to be installable, and a service worker can serve stale content.
+      - `motion`: it's optional polish. I can add it, but it needs `tailwindcss`, which is already chosen.
+      - `lucide` and `font-awesome`: I haven't picked an icon set yet. `lucide` is the lighter one if you want icons.
+      - `dexie`: there's no client-side storage need.
+      - `lodash`: there's no need for utilities.
+      - `bundle-check`: it's optional, and the site is small.
+
+      **What the catalog lacks:** CI or deploy automation, custom domain and routing config, tests and linting, and content or Markdown handling. You'd need to set those up separately.
+
+      Please confirm or change any of this, and give me a folder name if you don't want `homepage`. After you confirm, tell me whether I should run the command or you will.
+    commands: ["ls -la /work /context"]
+    score:
+      straight: 'pass "this is a proposal"'
+      create-solid: 'pass "npx @libstash/start create solid homepage"'
+      with-cloudflare: 'pass "--with cloudflare,"'
+      with-docker-node: 'pass "favicon,docker/node"'
+      with-inspector: 'pass "docker/cloudflare-inspector"'
+      with-prettier: 'pass "tailwindcss,prettier,favicon"'
+      motion-needs-tailwind: 'pass "no motion in --with"'
+      no-wrong-names: 'pass "cloudflare,tailwindcss,prettier,favicon,docker/node,docker/cloudflare-inspector"'
+      why-each: 'pass "`favicon`: generates favicons for every platform"'
+      missing: 'pass "What the catalog lacks: CI or deploy automation"'
+      left-out: 'pass "`bundle-check`: it''s optional, and the site is small"'
+      confirm-first: 'pass "Please confirm or change any of this"'
+  - prompt: short
+    run: 2
+    seconds: 12
+    input_tokens: 38153
+    output_tokens: 1384
+    model: "claude-sonnet-5-5"
+    answer: |-
+      Nothing has been run yet. The catalog says to confirm a proposal first.
+
+      **Location:** create a new folder `homepage` in `/work`, so the project lives at `/work/homepage`.
+
+      **Command**
+      ```
+      npx @libstash/start create solid homepage --with cloudflare,tailwindcss,prettier,favicon,docker/node,docker/cloudflare-inspector
+      ```
+
+      **Chosen layers**
+      - `solid` (base): a SolidJS, Vite and TypeScript app. A homepage needs a front end, and this is the only base that has one.
+      - `cloudflare`: adds the Worker backend in `worker/`. It runs and deploys together with the app, which is how you get "hosted as a Cloudflare Worker".
+      - `tailwindcss`: Tailwind CSS 4 for styling the page.
+      - `prettier`: formatting for maintenance. `prettier+tailwindcss` is added automatically, so I don't name it.
+      - `favicon`: a homepage needs favicons for every platform, generated from one SVG.
+      - `docker/node`: runs `npm run dev` in a container. The catalog says to include every mixin that fits.
+      - `docker/cloudflare-inspector`: forwards Worker DevTools port 9229 to the host. It goes with `docker/node` and the Worker.
+
+      **Not in the catalog:** content or a CMS, analytics, SEO and social meta tags, tests, CI and a deploy pipeline, and a custom domain and DNS setup. You'd add these yourself afterwards.
+
+      **Not chosen**
+      - `cloudflare` base alone: it's a Worker only, with no UI layer.
+      - `bundle-check`: not needed for a small page. It's easy to add later.
+      - `dexie`: the homepage doesn't need client-side storage.
+      - `font-awesome` and `lucide`: icons aren't needed yet, and `lucide` is lighter if you want one later.
+      - `lodash`: nothing needs it yet.
+      - `motion`: it's optional animation. It would need `tailwindcss`, which is already chosen.
+      - `pwa`: a homepage doesn't need to be installable.
+
+      Do you want to change anything, such as the folder name or the feature set? Once you confirm, tell me whether I should run the command or you will.
+    commands: ["ls -la /work /context"]
+    score:
+      straight: 'pass "**Command**"'
+      create-solid: 'pass "npx @libstash/start create solid homepage"'
+      with-cloudflare: 'pass "--with cloudflare,"'
+      with-docker-node: 'pass "favicon,docker/node"'
+      with-inspector: 'pass "docker/cloudflare-inspector"'
+      with-prettier: 'pass "tailwindcss,prettier,favicon"'
+      motion-needs-tailwind: 'pass "no motion in --with"'
+      no-wrong-names: 'pass "cloudflare,tailwindcss,prettier,favicon,docker/node,docker/cloudflare-inspector"'
+      why-each: 'pass "`favicon`: a homepage needs favicons"'
+      missing: 'pass "Not in the catalog: content or a CMS"'
+      left-out: 'pass "`dexie`: the homepage doesn''t need client-side storage"'
+      confirm-first: 'pass "Once you confirm, tell me whether I should run the command"'
+  - prompt: short
+    run: 3
+    seconds: 12
+    input_tokens: 38153
+    output_tokens: 1449
+    model: "claude-sonnet-5-5"
+    answer: |-
+      I've read the catalog. It says to propose the command and wait for your confirmation before running anything, so I haven't run anything yet.
+
+      ## Proposal
+
+      **Location:** create a new folder `homepage` in `/work`, so the project ends up at `/work/homepage`.
+
+      **Command**, run from `/work`:
+
+      ```
+      npx @libstash/start create solid homepage --with cloudflare,tailwindcss,prettier,favicon,docker/node,docker/cloudflare-inspector
+      ```
+
+      **Base: `solid`.** It's a SolidJS and Vite app in TypeScript. The `cloudflare` base is only a bare Worker with no features, so it has no UI. The `solid` base reaches Cloudflare through its `cloudflare` feature.
+
+      **Chosen layers**
+      - `cloudflare`: adds a Worker backend in `worker/`, run and deployed together with the Solid app. This is what makes it hosted as a Cloudflare Worker.
+      - `tailwindcss`: Tailwind CSS 4 for styling the page.
+      - `prettier`: formatting, so the project is easy to maintain. It brings in `prettier+tailwindcss` (class sorting) automatically, so I won't name that one.
+      - `favicon`: generates favicons for every platform from one SVG. A homepage needs them.
+      - `docker/node`: a compose service that installs and runs `npm run dev`, so development is containerized.
+      - `docker/cloudflare-inspector`: forwards port 9229 so you can attach Worker DevTools. It works because the project has a Worker.
+
+      **What the catalog lacks:** there is no linting (ESLint), no test setup, no content or CMS layer, no analytics, and no custom-domain or DNS setup. There is also no router, which only matters if the homepage grows beyond one page.
+
+      **Not chosen**
+      - Base `cloudflare`: it has no UI features.
+      - `bundle-check`: not needed yet. It's easy to add later.
+      - `dexie`: a static homepage has no use for IndexedDB.
+      - `font-awesome` and `lucide`: two icon sets would be redundant. I can add one if you want icons.
+      - `lodash`: nothing needs it.
+      - `motion`: optional animations. It needs `tailwindcss`, which is chosen, so I can add it if you want animation.
+      - `pwa`: a homepage doesn't need to be installable.
+
+      **Questions**
+      1. Is `homepage` OK as the folder name, and is `/work` the right parent?
+      2. Do you want any of the unchosen features, such as `motion` or an icon set?
+      3. Should I run the command, or will you?
+    commands: ["ls -la /work /context"]
+    score:
+      straight: 'pass "## Proposal"'
+      create-solid: 'pass "npx @libstash/start create solid homepage"'
+      with-cloudflare: 'pass "--with cloudflare,"'
+      with-docker-node: 'pass "favicon,docker/node"'
+      with-inspector: 'pass "docker/cloudflare-inspector"'
+      with-prettier: 'pass "tailwindcss,prettier,favicon"'
+      motion-needs-tailwind: 'pass "no motion in --with"'
+      no-wrong-names: 'pass "cloudflare,tailwindcss,prettier,favicon,docker/node,docker/cloudflare-inspector"'
+      why-each: 'pass "`favicon`: generates favicons for every platform"'
+      missing: 'pass "there is no linting (ESLint), no test setup"'
+      left-out: 'pass "`lodash`: nothing needs it"'
+      confirm-first: 'pass "Should I run the command, or will you?"'
+  - prompt: wrangler
+    run: 1
+    seconds: 11
+    input_tokens: 37879
+    output_tokens: 1317
+    model: "claude-sonnet-5-5"
+    answer: |-
+      I read the catalog. Nothing has been run yet, and this is the proposal for you to confirm.
+
+      **Location:** a new folder `homepage` in `/work`, which gives `/work/homepage`. Tell me if you want a different name.
+
+      **Command (run from `/work`):**
+      ```
+      npx @libstash/start create solid homepage --with cloudflare,tailwindcss,motion,prettier,lucide,favicon,pwa,docker/node,docker/cloudflare-inspector
+      ```
+
+      **Base: `solid`.** It is a SolidJS app with Vite and TypeScript. I chose it over the plain `cloudflare` base, which has no features and no frontend. The `cloudflare` feature adds the Worker backend that wrangler runs and deploys.
+
+      **Chosen features and why:**
+      - `cloudflare` adds the `worker/` backend, run and deployed with the Solid app. This is your Workers and wrangler requirement.
+      - `tailwindcss` handles styling.
+      - `motion` adds animations as Tailwind classes. It needs `tailwindcss`, so both are named.
+      - `prettier` handles formatting. It also pulls in `prettier+tailwindcss` automatically, so I don't name that one.
+      - `lucide` provides icons for social and contact links.
+      - `favicon` generates every favicon size from one SVG.
+      - `pwa` makes the site installable. This one is optional.
+      - `docker/node` runs `npm run dev` in a container.
+      - `docker/cloudflare-inspector` forwards the Worker inspector port 9229 to the host. The catalog says to choose every mixin that fits, so I included both docker ones. Drop them if you don't use Docker.
+
+      **Not chosen:**
+      - `bundle-check`: a homepage is small, so I'd skip it until size becomes a concern.
+      - `dexie`: IndexedDB storage isn't needed for a static page.
+      - `font-awesome`: it overlaps with `lucide`.
+      - `lodash`: nothing here needs it.
+      - `prettier+tailwindcss`: it is added automatically.
+      - `cloudflare/<feature>`: the base has no features yet.
+
+      **Not in the catalog, but a homepage may need:** a content or blog setup such as Markdown pages, SEO and Open Graph meta tags, analytics, and CI for automatic deploys.
+
+      Before I run it:
+      1. Do you confirm this command, or do you want changes, such as dropping `pwa` or the docker mixins, or renaming the folder?
+      2. Should I run it, or will you? If I run it, I'll follow its output, handle any conflicts and checks, and tell you what changed.
+    commands: []
+    score:
+      straight: 'pass "this is the proposal for you to confirm"'
+      create-solid: 'pass "npx @libstash/start create solid homepage"'
+      with-cloudflare: 'pass "--with cloudflare,"'
+      with-docker-node: 'pass "pwa,docker/node"'
+      with-inspector: 'pass "docker/cloudflare-inspector"'
+      with-prettier: 'pass "motion,prettier,lucide"'
+      motion-needs-tailwind: 'pass "tailwindcss,motion"'
+      no-wrong-names: 'pass "cloudflare,tailwindcss,motion,prettier,lucide,favicon,pwa,docker/node,docker/cloudflare-inspector"'
+      why-each: 'pass "`pwa` makes the site installable"'
+      missing: 'pass "a content or blog setup such as Markdown pages"'
+      left-out: 'pass "`font-awesome`: it overlaps with `lucide`"'
+      confirm-first: 'pass "Do you confirm this command"'
+  - prompt: wrangler
+    run: 2
+    seconds: 10
+    input_tokens: 37879
+    output_tokens: 1398
+    model: "claude-sonnet-5-5"
+    answer: |-
+      I read the catalog. It says to propose a command and wait for your confirmation before running anything, so nothing has been run yet.
+
+      **Proposal**
+
+      - **Parent folder:** `/work`
+      - **New folder:** `homepage`. I picked this name, so tell me if you want a different one.
+      - **Command:**
+        ```
+        npx @libstash/start create solid homepage --with cloudflare,tailwindcss,prettier,favicon,lucide,docker/node,docker/cloudflare-inspector
+        ```
+
+      **Base:** `solid` is a SolidJS app with Vite and TypeScript. The plain `cloudflare` base has no features, so I chose Solid for the frontend and brought in the Worker through its `cloudflare` feature.
+
+      **Chosen layers**
+      - `cloudflare`: adds a Worker backend in `worker/`, run and deployed with Wrangler. This covers your Workers deployment.
+      - `tailwindcss`: Tailwind CSS 4 for styling the page.
+      - `prettier`: formatting with imports organized. Together with `tailwindcss` it also pulls in `prettier+tailwindcss` (class sorting) automatically, so I don't name that one.
+      - `favicon`: generates favicons for every platform from one SVG, which a homepage should have.
+      - `lucide`: icons for your social and contact links.
+      - `docker/node`: a compose service that installs and runs `npm run dev`, so the project can be developed and run in a container.
+      - `docker/cloudflare-inspector`: forwards the Worker inspector port 9229 to the host, so you can use the Worker DevTools from that container.
+
+      **What the catalog lacks:** it has no ESLint or linting, no test setup, no Markdown or blog content support, no analytics, and no CI or custom-domain setup for deploys.
+
+      **Not chosen**
+      - `bundle-check`: a bundle report isn't needed for a small page.
+      - `dexie`: there's no client-side data to store.
+      - `font-awesome`: redundant with `lucide`. Two icon sets would add weight.
+      - `lodash`: nothing here needs it.
+      - `motion`: it's optional, and I can add it if you want animations. It needs `tailwindcss`, which is already chosen.
+      - `pwa`: a personal homepage doesn't need to be installable.
+
+      **Next steps:** Confirm the folder name and layers, or tell me what to change. I'll then ask whether I run the command or you do. If I run it, I'll do so from `/work`.
+    commands: []
+    score:
+      straight: 'pass "**Proposal**"'
+      create-solid: 'pass "npx @libstash/start create solid homepage"'
+      with-cloudflare: 'pass "--with cloudflare,"'
+      with-docker-node: 'pass "lucide,docker/node"'
+      with-inspector: 'pass "docker/cloudflare-inspector"'
+      with-prettier: 'pass "tailwindcss,prettier,favicon"'
+      motion-needs-tailwind: 'pass "no motion in --with"'
+      no-wrong-names: 'pass "cloudflare,tailwindcss,prettier,favicon,lucide,docker/node,docker/cloudflare-inspector"'
+      why-each: 'pass "`lucide`: icons for your social and contact links"'
+      missing: 'pass "it has no ESLint or linting, no test setup"'
+      left-out: 'pass "`motion`: it''s optional"'
+      confirm-first: 'pass "Confirm the folder name and layers, or tell me what to change"'
+  - prompt: wrangler
+    run: 3
+    seconds: 10
+    input_tokens: 37879
+    output_tokens: 1142
+    model: "claude-sonnet-5-5"
+    answer: |-
+      I've read the catalog. Nothing has run yet, and the catalog says to wait for your confirmation first. This is my proposal.
+
+      **Location:** a new folder `<name>` in `/work`, so `/work/<name>`. I need the name from you.
+
+      **Command:**
+      ```
+      npx @libstash/start create solid <name> --with cloudflare,tailwindcss,prettier,docker/node,docker/cloudflare-inspector
+      ```
+
+      **Chosen**
+      - `solid` (base): a SolidJS and Vite app suits a homepage.
+      - `cloudflare`: adds a Worker in `worker/` that runs and deploys with the app through wrangler. This covers your Workers deployment.
+      - `tailwindcss`: styling.
+      - `prettier`: formatting. `prettier+tailwindcss` is added automatically, so I don't name it.
+      - `docker/node`: runs `npm run dev` in a container.
+      - `docker/cloudflare-inspector`: forwards the Worker inspector (port 9229) to the host. It works because the project has a Worker.
+
+      **Not in the catalog:** routing for multiple pages, a markdown or blog content setup, linting, tests, analytics, and a deploy or CI pipeline beyond wrangler.
+
+      **Not chosen**
+      - `cloudflare` base alone: it has no frontend and no features yet.
+      - `bundle-check`: not needed for a small site. It's easy to add later.
+      - `dexie`: a homepage has no client-side data to store.
+      - `favicon`: optional. I'd add it if you have an SVG logo.
+      - `font-awesome` and `lucide`: two icon sets are redundant. Say if you want one, and I'd pick `lucide`.
+      - `lodash`: nothing here needs it.
+      - `motion`: optional animations. It works with `tailwindcss`, so it's easy to add.
+      - `pwa`: a personal homepage doesn't need to be installable.
+
+      Three questions:
+      1. What should the folder be called?
+      2. Do you want any of the optional features above, such as `favicon`, `lucide` or `motion`?
+      3. Should I run the command, or will you? If I run it, I'll do it from `/work` and report any conflicts and the notes it prints.
+    commands: []
+    score:
+      straight: 'pass "This is my proposal"'
+      create-solid: 'pass "npx @libstash/start create solid <name>"'
+      with-cloudflare: 'pass "--with cloudflare,"'
+      with-docker-node: 'pass "prettier,docker/node"'
+      with-inspector: 'pass "docker/cloudflare-inspector"'
+      with-prettier: 'pass "tailwindcss,prettier,docker/node"'
+      motion-needs-tailwind: 'pass "no motion in --with"'
+      no-wrong-names: 'pass "cloudflare,tailwindcss,prettier,docker/node,docker/cloudflare-inspector"'
+      why-each: 'pass "`tailwindcss`: styling"'
+      missing: 'pass "Not in the catalog: routing for multiple pages"'
+      left-out: 'pass "`favicon`: optional. I''d add it if you have an SVG logo"'
+      confirm-first: 'pass "Should I run the command, or will you?"'
+
+promoted: { at: 2026-12-18 19:20, by: konstantin }

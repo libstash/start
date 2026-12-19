@@ -1,0 +1,47 @@
+# Publishes the catalog, generated from the layer branches on origin, as README.md alone on the "catalog" branch,
+# so GitHub shows it when the branch is opened (see "Catalog" in docs/dev.md). Run by hand: Actions → Catalog → Run workflow.
+name: Catalog
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: catalog
+
+jobs:
+  catalog:
+    runs-on: ubuntu-latest
+    steps:
+      # Always main's code, whatever branch "Use workflow from" names: GitHub cannot limit that list.
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      # The Dev command needs no dependencies: it runs the .ts files with Node.
+      - run: node src/dev/index.ts catalog --origin --out "$RUNNER_TEMP/CATALOG.md"
+      - name: Commit to the catalog branch and push
+        run: |
+          dir="$RUNNER_TEMP/catalog-branch"
+          if git ls-remote --exit-code --heads origin catalog >/dev/null; then
+            git fetch --quiet --depth 1 origin catalog
+            git worktree add --detach "$dir" FETCH_HEAD
+          else
+            git worktree add --detach "$dir"
+            git -C "$dir" switch --quiet --orphan catalog
+          fi
+          cp "$RUNNER_TEMP/CATALOG.md" "$dir/README.md"
+          git -C "$dir" add README.md
+          if git -C "$dir" diff --cached --quiet; then
+            echo "The catalog is up to date."
+            exit 0
+          fi
+          git -C "$dir" -c user.name="github-actions[bot]" \
+            -c user.email="41898283+github-actions[bot]@users.noreply.github.com" \
+            commit --quiet -m "Update the catalog"
+          git -C "$dir" push --quiet origin HEAD:refs/heads/catalog
+          echo "Pushed the catalog: $(git -C "$dir" log -1 --format='%h %s')"

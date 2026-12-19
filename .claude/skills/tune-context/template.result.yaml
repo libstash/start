@@ -1,0 +1,45 @@
+# A /tune-context result: one round, written by the skill when the round is complete, never by hand.
+# This file: .tune-context/<context>/runs/<case>/result-NNN.yaml. The version it tested: runner-context/NNN/.
+# A copy in promoted/<case>-<YYYY-MM-DD-HH-MM>.yaml (the time of the promote) has `promoted` added.
+
+version: "009" # NNN: the round and the version, numbered on across runs
+sha256: 3f2a9c… # of the case file and ./context/ together; only results with the same hash are compared
+judge: agent # session or agent, as in the case
+# judge_model: …                  # if known
+change: Step 4 names `--with` before the list of layers, as `why-each` failed in 3 of 9. # what changed, and for which criterion or goal; round 0: none
+words: 318 # of the mutable parts
+passes: 112/117 # passed criteria over all answers, out of answers x criteria
+by_prompt: # passes per wording
+  homepage: 38/39
+  short: 37/39
+  detailed: 37/39
+failing: # criterion: answers that failed it
+  left-out: 2
+kept: true # the new best, or dropped
+why: more passes (112 vs 109) # on equal passes: the goal it serves, by the judge
+
+# The new text of each mutable part that changed, against the version this run started from,
+# keyed by its selector: ready to copy over `from`. Unchanged parts are left out.
+changes:
+  "CATALOG.md#For AI agents": |
+    ## For AI agents
+    ...
+
+# One per reader call: the reader's output, then its score.
+answers:
+  - prompt: homepage # the prompt id
+    run: 1
+    seconds: 41
+    input_tokens: 5200
+    output_tokens: 820
+    answer: |
+      Here is the command ...
+    commands: [] # shell commands the reader ran
+    score: # criterion: pass "quote that proves it", or fail "why"
+      straight: pass "Here is the command"
+      full-path: fail "uses ./homepage, not a full path"
+
+# Only in promoted/:
+# promoted:
+#   at: 2026-12-18 14:05
+#   by: <git user.name>

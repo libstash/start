@@ -1,0 +1,58 @@
+# A /tune-context case: one intent, tested on the context in ./context/.
+# This file: .tune-context/<context>/<name>.case.yaml, <name> in kebab-case, saying what the case tests.
+# YAML: quote a value that starts with a backtick or holds ": ". Text over several lines goes under "|".
+
+version: 1 # the format version
+description: TODO one line, the intent this case tests.
+
+# Every file in ./context/ and where it is in the project, so a promoted result can be copied back.
+# Copy the files into ./context/ by hand. Paths from the repo root, except `path`.
+context:
+  - path: context/TODO.md # in the context folder
+    from:
+      TODO.md # where it lives: <file>, copied as is and written back whole, or
+      # <file>:<line>, where it is made (e.g. a string in code), edited there
+    # commit: 3b84664             # optional: the commit it was taken at; promote warns if `from` changed since
+
+# What may change; the rest is seen by the reader but never changes. Selectors, paths as in ./context/:
+#   <file>                   the whole file
+#   <file>#<heading>         a markdown section; nested: <file>#<parent>/<child>
+#   <file>:<start>-<end>     lines, 1-based, inclusive, of ./context/ as it is; one line: <file>:<n>
+#   <file>#/<json/pointer>   a JSON or YAML value
+variables:
+  mutable: all # all, or a list of selectors
+  locked: [] # optional: selectors carved out of mutable; locked wins
+
+# Different ways a User words this one intent; every wording should give a consistent result.
+# id: text. Ids in kebab-case; results refer to them.
+prompts:
+  first: TODO what a User asks.
+  # second: |
+  #   TODO the same intent, worded differently,
+  #   over several lines.
+
+# What a good answer does. Each is judged on every answer to every prompt, and passes only with a
+# quote from the answer that proves it. Backticked text is checked literally. id: text, ids in kebab-case.
+criteria:
+  todo: TODO what a good answer does.
+  # literal: "`--with` has `cloudflare`."
+
+# What every new version aims for, apart from passing the criteria. Never in the context, even if
+# not listed: the prompts' specifics (their topic, names, expected answers).
+goals:
+  - "TODO e.g. Condense: rules only, no background."
+
+# Optional, counted on the mutable parts: a version over budget is not kept.
+# budget:
+#   words: 600
+#   # tokens: not supported yet
+
+judge:
+  session # session: Claude in the session scores the answers
+  # agent: a separate agent scores them, so the one writing versions never grades its own
+
+runs: 3 # answers per prompt and version
+rounds: 5 # new versions after the starting one
+plateau: 2 # stop early after this many rounds without a better version
+recheck: 2 # passes within this many of the best: run the version once more before keeping or dropping; 0: never
+timeout: 300 # seconds per reader call

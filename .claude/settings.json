@@ -1,0 +1,8 @@
+{
+  "env": {
+    "GIT_COMMITTER_DATE": "never"
+  },
+  "permissions": {
+    "allow": ["Bash(docker *)"]
+  }
+}

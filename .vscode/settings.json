@@ -1,0 +1,5 @@
+{
+  "git.autoRepositoryDetection": true,
+  "git.repositoryScanMaxDepth": 3,
+  "git.repositoryScanIgnoredFolders": ["node_modules", ".test"]
+}
