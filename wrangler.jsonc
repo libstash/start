@@ -10,7 +10,7 @@
 	"observability": {
 		"enabled": true
 	},
-	"upload_source_maps": true
+	"upload_source_maps": true,
 	/**
 	 * Smart Placement
 	 * https://developers.cloudflare.com/workers/configuration/smart-placement/#smart-placement
@@ -34,6 +34,10 @@
 	 * https://developers.cloudflare.com/workers/static-assets/binding/
 	 */
 	// "assets": {  "directory": "./public/",  "binding": "ASSETS" }
+	// Router paths (/about, /users/1) get index.html; the directory is set by @cloudflare/vite-plugin on build.
+	// https://developers.cloudflare.com/workers/static-assets/routing/single-page-application/
+	// https://developers.cloudflare.com/workers/wrangler/configuration/#assets
+	"assets": { "not_found_handling": "single-page-application" }
 	/**
 	 * Service Bindings (communicate between multiple Workers)
 	 * https://developers.cloudflare.com/workers/wrangler/configuration/#service-bindings

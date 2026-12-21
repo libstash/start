@@ -1,5 +1,5 @@
 {
-  "description": "Cloudflare Worker backend in worker/, run and deployed with the Solid app",
+  "description": "Client-side routes of solid/router served by Cloudflare: index.html for every page path",
   "files": {
     "package.json": { "strategy": "json" },
     ".gitignore": { "strategy": "union" }
