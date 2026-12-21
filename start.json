@@ -1,5 +1,5 @@
 {
-  "description": "SolidJS app with Vite and TypeScript",
+  "description": "Client-side routing with @solidjs/router, and example pages in src/pages/",
   "files": {
     "package.json": { "strategy": "json" },
     ".gitignore": { "strategy": "union" }
