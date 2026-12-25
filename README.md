@@ -31,7 +31,7 @@ Cloudflare Worker in TypeScript, run with Wrangler
 
 Start a project: `npx @libstash/start create cloudflare`. No release yet: the tip of its branch is used.
 
-Imported by `solid/cloudflare`: a project with that feature can add the features below too, as `cloudflare/<feature>`.
+Imported by `solid/cloudflare`, `solid/cloudflare+router`: a project with that feature can add the features below too, as `cloudflare/<feature>`.
 
 No features yet.
 
@@ -41,20 +41,22 @@ SolidJS app with Vite and TypeScript
 
 Start a project: `npx @libstash/start create solid`. No release yet: the tip of its branch is used.
 
-| Feature                | Description                                                                    | Notes                                                                                     | Release |
-| ---------------------- | ------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------- | ------- |
-| `bundle-check`         | Bundle size report with vite-bundle-visualizer: `npm run bundle-check`         |                                                                                           | -       |
-| `cloudflare`           | Cloudflare Worker backend in worker/, run and deployed with the Solid app      | brings in the `cloudflare` base: its features can then be added as `cloudflare/<feature>` | -       |
-| `dexie`                | IndexedDB storage with Dexie, with a settings table read live                  |                                                                                           | -       |
-| `favicon`              | Favicons for every platform, generated from one SVG: `npm run favicon`         |                                                                                           | -       |
-| `font-awesome`         | Font Awesome icons (solid, regular and brands) with solid-fa                   |                                                                                           | -       |
-| `lodash`               | Lodash utilities as ES modules (lodash-es), with their types                   |                                                                                           | -       |
-| `lucide`               | Lucide icons as Solid components (lucide-solid)                                |                                                                                           | -       |
-| `motion`               | Animations as Tailwind CSS classes with tailwindcss-motion                     | needs `tailwindcss`: name both                                                            | -       |
-| `prettier`             | Prettier formatting, with imports organized on format                          |                                                                                           | -       |
-| `pwa`                  | Installable Progressive Web App: manifest and service worker (vite-plugin-pwa) |                                                                                           | -       |
-| `tailwindcss`          | Tailwind CSS 4 with its Vite plugin                                            |                                                                                           | -       |
-| `prettier+tailwindcss` | Prettier sorting Tailwind CSS classes (prettier-plugin-tailwindcss)            | added by itself with `prettier` and `tailwindcss`: never name it                          | -       |
+| Feature                | Description                                                                             | Notes                                                                                     | Release |
+| ---------------------- | --------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- | ------- |
+| `bundle-check`         | Bundle size report with vite-bundle-visualizer: `npm run bundle-check`                  |                                                                                           | -       |
+| `cloudflare`           | Cloudflare Worker backend in worker/, run and deployed with the Solid app               | brings in the `cloudflare` base: its features can then be added as `cloudflare/<feature>` | -       |
+| `dexie`                | IndexedDB storage with Dexie, with a settings table read live                           |                                                                                           | -       |
+| `favicon`              | Favicons for every platform, generated from one SVG: `npm run favicon`                  |                                                                                           | -       |
+| `font-awesome`         | Font Awesome icons (solid, regular and brands) with solid-fa                            |                                                                                           | -       |
+| `lodash`               | Lodash utilities as ES modules (lodash-es), with their types                            |                                                                                           | -       |
+| `lucide`               | Lucide icons as Solid components (lucide-solid)                                         |                                                                                           | -       |
+| `motion`               | Animations as Tailwind CSS classes with tailwindcss-motion                              | needs `tailwindcss`: name both                                                            | -       |
+| `prettier`             | Prettier formatting, with imports organized on format                                   |                                                                                           | -       |
+| `pwa`                  | Installable Progressive Web App: manifest and service worker (vite-plugin-pwa)          |                                                                                           | -       |
+| `router`               | Client-side routing with @solidjs/router, and example pages in src/pages/               |                                                                                           | -       |
+| `tailwindcss`          | Tailwind CSS 4 with its Vite plugin                                                     |                                                                                           | -       |
+| `cloudflare+router`    | Client-side routes of solid/router served by Cloudflare: index.html for every page path | added by itself with `cloudflare` and `router`: never name it                             | -       |
+| `prettier+tailwindcss` | Prettier sorting Tailwind CSS classes (prettier-plugin-tailwindcss)                     | added by itself with `prettier` and `tailwindcss`: never name it                          | -       |
 
 ## Mixins
 
